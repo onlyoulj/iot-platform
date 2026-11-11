@@ -1,0 +1,98 @@
+.current-url {
+  display: block;
+  font-size: 25rpx;
+  color: #2b6de8;
+  word-break: break-all;
+  background: #f5f8fe;
+  border-radius: 12rpx;
+  padding: 16rpx 18rpx;
+}
+
+.current-label {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #8a8f99;
+}
+
+.server-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 22rpx 20rpx;
+  border-radius: 16rpx;
+  border: 2rpx solid #eef0f4;
+  margin-bottom: 16rpx;
+}
+
+.server-item.active {
+  border-color: #2b6de8;
+  background: #f5f8fe;
+}
+
+.server-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.server-name {
+  display: block;
+  font-size: 28rpx;
+  color: #30343d;
+  font-weight: 500;
+}
+
+.server-url {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  color: #8a8f99;
+  word-break: break-all;
+}
+
+.radio {
+  color: #2b6de8;
+  font-size: 30rpx;
+  margin-left: 16rpx;
+}
+
+.custom-box {
+  margin-top: 26rpx;
+}
+
+.label {
+  display: block;
+  font-size: 25rpx;
+  color: #5a6070;
+  margin-bottom: 12rpx;
+}
+
+.input {
+  background: #f5f6fa;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 26rpx;
+}
+
+.hint {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  color: #b3b8c2;
+}
+
+.notice-card {
+  background: #fffdf5;
+  border: 1rpx solid #f6eac8;
+}
+
+.notice-line {
+  display: block;
+  font-size: 22rpx;
+  color: #8a7a4a;
+  line-height: 1.7;
+}
+
+.footer {
+  padding: 10rpx 32rpx 24rpx;
+}

@@ -38,7 +38,7 @@
 ### 2. 分页与请求时序
 
 新增 `usePagination`，改用 `@current-change` / `@size-change` 事件驱动。
-经核对 Element Plus 2.13 源码，`current-change` 仅在其内部 setter（用户操作）中触发，**程序化修改 `page` 不会触发事件**，因此不会重复请求；`search()` 会先归位到第 1 页再查询。
+经核对 Element Plus 源码（项目所用 2.9 系列），`current-change` 仅在其内部 setter（用户操作）中触发，**程序化修改 `page` 不会触发事件**，因此不会重复请求；`search()` 会先归位到第 1 页再查询。
 
 新增 `reloadAfterRemove(n)`：删除后按剩余条数计算最大页码并自动回退，不再出现「删完最后一页停留在空白页」。
 

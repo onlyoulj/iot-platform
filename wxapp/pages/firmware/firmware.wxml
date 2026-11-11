@@ -1,0 +1,114 @@
+<view class="page firmware-page anim-page">
+  <view class="filter-bar">
+    <input
+      class="search"
+      value="{{search}}"
+      placeholder="搜索固件名称 / 版本"
+      placeholder-class="ph"
+      confirm-type="search"
+      bindinput="onSearchInput"
+      bindconfirm="reload"
+    />
+    <view wx:if="{{productFilter}}" class="product-chip" hover-class="tap-hover" bindtap="clearProductFilter">
+      <text class="ellipsis">{{productFilter}}</text>
+      <text class="chip-x">✕</text>
+    </view>
+    <view class="status-tabs">
+      <text
+        class="status-tab {{status === item.value ? 'active' : ''}}"
+        wx:key="label"
+        data-value="{{item.value}}"
+        bindtap="switchStatus"
+      >{{item.label}}</text>
+    </view>
+  </view>
+
+  <empty-state wx:if="{{noPerm}}" text="当前账号没有固件查看权限" />
+
+  <block wx:else>
+    <view
+      class="card fw-card anim-rise"
+      wx:for="{{list}}"
+      wx:key="id"
+      style="animation-delay: {{item.animDelay}}ms"
+    >
+      <view class="fw-top">
+        <text class="fw-name ellipsis">{{item.name}}</text>
+        <status-pill text="{{item.statusText}}" tone="{{item.statusTone}}" />
+      </view>
+      <view class="fw-meta">
+        <text class="chip primary">v{{item.version}}</text>
+        <text class="chip muted">{{item.sizeText}}</text>
+        <text wx:if="{{item.product_name}}" class="chip purple">{{item.product_name}}</text>
+      </view>
+      <view class="fw-rows">
+        <text class="fw-row">装机量 {{item.device_count}} 台</text>
+        <text class="fw-row mono">MD5 {{item.md5Short}}</text>
+        <text class="fw-row">{{item.time}}</text>
+      </view>
+      <text wx:if="{{item.desc}}" class="fw-desc">{{item.desc}}</text>
+
+      <view wx:if="{{canManage}}" class="fw-actions">
+        <button wx:if="{{item.status === 'draft'}}" class="btn btn-ghost btn-sm" data-id="{{item.id}}" bindtap="publish">发布</button>
+        <button wx:if="{{item.status !== 'deprecated'}}" class="btn btn-ghost btn-sm" data-id="{{item.id}}" bindtap="deprecate">废弃</button>
+        <button class="btn btn-danger btn-sm" data-id="{{item.id}}" bindtap="remove">删除</button>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{!list.length && loading}}" loading="{{true}}" />
+    <empty-state wx:elif="{{!list.length}}" text="暂无固件" />
+    <view wx:if="{{list.length}}" class="load-more">
+      <text>{{hasMore ? '上拉加载更多' : '没有更多了'}}</text>
+    </view>
+  </block>
+
+  <view wx:if="{{canManage}}" class="fab no-tab anim-pop" hover-class="tap-sm-hover" bindtap="openUpload">+</view>
+
+  <bottom-sheet visible="{{formVisible}}" title="上传固件" bind:close="closeUpload">
+    <view class="field">
+      <text class="label">固件名称 <text class="req">*</text></text>
+      <input class="input" value="{{form.name}}" data-field="name" bindinput="onInput" placeholder="如：网关固件 2.1.1" placeholder-class="ph" />
+    </view>
+    <view class="field">
+      <text class="label">版本号 <text class="req">*</text></text>
+      <input class="input" value="{{form.version}}" data-field="version" bindinput="onInput" placeholder="如：2.1.1" placeholder-class="ph" />
+    </view>
+    <view class="field">
+      <text class="label">所属产品 <text class="req">*</text></text>
+      <picker range="{{products}}" range-key="name" bindchange="onPickProduct">
+        <view class="picker">{{form.product_name || '选择产品'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">固件文件 <text class="req">*</text></text>
+      <view class="file-box" hover-class="tap-hover" bindtap="pickFile">
+        <text wx:if="{{file}}" class="file-name ellipsis">{{file.name}}</text>
+        <text wx:else class="file-placeholder">从微信会话选择文件</text>
+        <text class="file-size">{{file ? fileSizeText : '选择'}}</text>
+      </view>
+      <text class="hint">请先把固件发送到微信「文件传输助手」或任意会话，再从这里选择；单文件不超过后端限制。</text>
+    </view>
+    <view class="field">
+      <text class="label">签名算法</text>
+      <picker range="{{signAlgos}}" bindchange="onPickSign">
+        <view class="picker">{{form.sign_algo}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">更新说明</text>
+      <textarea class="textarea" value="{{form.desc}}" data-field="desc" bindinput="onInput" placeholder="选填" placeholder-class="ph" maxlength="-1" />
+    </view>
+
+    <view wx:if="{{uploading || uploadProgress > 0}}" class="progress-wrap">
+      <view class="progress-bar">
+        <view class="progress-inner" style="width: {{uploadProgress}}%" />
+      </view>
+      <text class="progress-text">{{uploadProgress}}%</text>
+    </view>
+
+    <view slot="footer" class="sheet-buttons">
+      <button class="btn btn-ghost" bindtap="closeUpload">取消</button>
+      <button class="btn btn-primary" loading="{{uploading}}" disabled="{{uploading}}" bindtap="doUpload">{{uploading ? '上传中…' : '上传'}}</button>
+    </view>
+  </bottom-sheet>
+</view>

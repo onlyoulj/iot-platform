@@ -6,39 +6,40 @@
 
 ## 1. 系统总览
 
-平台存在**三个调用方**，共享同一套后端与数据：
+平台存在**四类调用方**，共享同一套后端与数据。管理端有三种客户端形态（Web / 移动端 / 小程序），全部走同一套 REST API 与权限点：
 
 ```
-┌──────────────────────┐    ┌──────────────────────┐
-│   管理端（浏览器）    │    │     设备（嵌入式端）  │
-│  Vue 3 SPA           │    │  HTTP / SSE 客户端    │
-│  · 登录会话鉴权       │    │  · 订阅 token 鉴权    │
-│  · 权限点控制菜单/按钮 │    │  · 真实 HTTP 状态码   │
-└──────────┬───────────┘    └──────────┬───────────┘
-           │  /api/*（除 subscribe）    │  /api/subscribe/*
-           │  Bearer Token             │  ?token=（HMAC）
-           ▼                           ▼
-   ┌─────────────────────────────────────────────┐
-   │            Express 后端（端口 3000）        │
-   │  ┌────────────┐  ┌────────────────────────┐  │
-   │  │ 中间件层    │  │ 路由层                  │  │
-   │  │ authenticate│  │ auth / users / groups   │  │
-   │  │ requirePerm │  │ dashboard / devices     │  │
-   │  │ cors / json │  │ firmware / ota / product│  │
-   │  └────────────┘  │ alert / subscribe       │  │
-   │                  └────────────────────────┘  │
-   │  ┌────────────┐  ┌────────────────────────┐  │
-   │  │ 服务层      │  │ 数据层（better-sqlite3） │  │
-   │  │ auth.js     │  │ init.js 建表+种子       │  │
-   │  │ push.js     │  │ index-core.js 单例      │  │
-   │  └────────────┘  └────────────────────────┘  │
-   └─────────────────────────────────────────────┘
+┌──────────────────────┐  ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐
+│  管理端 Web（浏览器） │  │ 移动端 uni-app│  │ 微信小程序    │  │    设备（嵌入式端）   │
+│  Vue 3 SPA           │  │  H5 / App    │  │  原生 WXML    │  │  HTTP / SSE / MQTT   │
+│  · 登录会话鉴权       │  │  · Bearer    │  │  · Bearer    │  │  · 订阅 token 鉴权    │
+│  · 权限点控制菜单/按钮 │  │  · 同一套 API │  │  · 同一套 API │  │  · 真实 HTTP 状态码   │
+└──────────┬───────────┘  └──────┬───────┘  └──────┬───────┘  └──────────┬───────────┘
+           │  /api/*（除 subscribe）│                │                     │  /api/subscribe/*
+           └────────────┬─────────┴───────┬────────┘                     │  ?token=（HMAC）
+                        ▼                 ▼                              ▼
+   ┌─────────────────────────────────────────────────────────────────────────┐
+   │                        Express 后端（端口 3000）                        │
+   │  ┌────────────┐  ┌──────────────────────────────────────────────────┐  │
+   │  │ 中间件层    │  │ 路由层（16 组）                                   │  │
+   │  │ authenticate│  │ auth / users / groups / dashboard / devices      │  │
+   │  │ requirePerm │  │ device-groups / firmware / ota / product / alert │  │
+   │  │ cors / json │  │ announcements / subscribe / stats / system       │  │
+   │  └────────────┘  │ mqtt / mqtt-logs                                 │  │
+   │                  └──────────────────────────────────────────────────┘  │
+   │  ┌────────────┐  ┌────────────────────────┐                            │
+   │  │ 服务层      │  │ 数据层（better-sqlite3）│                            │
+   │  │ 20 个服务   │  │ init.js 建表+种子       │                            │
+   │  └────────────┘  └────────────────────────┘                            │
+   └─────────────────────────────────────────────────────────────────────────┘
 ```
 
 | 调用方 | 鉴权方式 | 接口前缀 | 响应约定 |
 | --- | --- | --- | --- |
-| 管理端 | `Authorization: Bearer <token>`（登录会话） | `/api/auth` `/api/users` `/api/groups` `/api/dashboard` `/api/devices` `/api/firmware` `/api/ota` `/api/products` `/api/alerts` | 业务 code（`0` 成功）+ HTTP 200 |
-| 设备侧 | `?token=<HMAC>`（订阅凭证） | `/api/subscribe/:key` `/:key/download` `/:key/events` `/:key/report` | **真实 HTTP 状态码**（403/404），便于嵌入式端按状态码分支 |
+| 管理端（Web / 移动端 / 小程序） | `Authorization: Bearer <token>`（登录会话） | `/api/auth` `/api/users` `/api/groups` `/api/dashboard` `/api/devices` `/api/device-groups` `/api/firmware` `/api/ota` `/api/products` `/api/alerts` `/api/announcements` `/api/stats` `/api/system` `/api/mqtt*` | 业务 code（`0` 成功）+ HTTP 200 |
+| 设备侧 | `?token=<HMAC>`（订阅凭证） | `/api/subscribe/:key` `/:key/download` `/:key/events` `/:key/report` `/:key/info` | **真实 HTTP 状态码**（403/404），便于嵌入式端按状态码分支 |
+
+> 三种管理端客户端共用同一套接口与 20 个权限点：Web 端在 `src/`（本仓库主工程），移动端在 `mobile/`（uni-app，H5 / App），微信小程序在 `wxapp/`（原生，见 [wxapp/README.md](../wxapp/README.md)）。移动端与小程序**不支持 SSE**，实时性依赖轮询刷新；小程序正式版另有 HTTPS 合法域名限制。
 
 > 设备侧接口使用真实 HTTP 状态码，是相对项目统一协议的有意例外；响应体仍保持 `{ code, message, data }` 结构，前端可复用同一套解包逻辑。
 
@@ -60,7 +61,14 @@
 - Express `4`
 - better-sqlite3（本地文件数据库，WAL 模式 + 外键约束开启）
 - multer（固件上传，单文件上限 500MB）
-- 原生 `crypto`（PBKDF2 口令哈希 + HMAC token 签名）
+- 原生 `crypto`（PBKDF2 口令哈希 + HMAC token 签名 + AES-256-GCM token 加密）
+- 可选 Redis（`redis@4`，SSE 多实例 Pub/Sub / 在线缓存 / API 计数，失败全降级）
+
+**其他客户端**
+
+- 移动端 `mobile/`：uni-app（Vue 3）+ HBuilderX 编译，H5 已验证、可打 App 包
+- 微信小程序 `wxapp/`：原生 WXML/WXSS/JS，零运行时 npm 依赖（见 [wxapp/README.md](../wxapp/README.md)）
+- 设备端 `esp32/`：ESP-IDF v5 组件 `app_mqtt`，对接 MQTT 主题与信封约定
 
 ---
 
@@ -156,6 +164,7 @@ Devices.vue
 | 设备管理 `/devices` | 列表/筛选/分组树侧栏；**详情抽屉**：指标趋势图、远程控制面板、设备影子、生命周期时间轴 | `device:view` |
 | 产品管理 `/product` | 产品卡片菜单内**物模型**弹窗（属性 CRUD） | `product:view` |
 | 告警中心 `/alert` | 三页签：告警列表 / **规则配置** / **通知渠道** | `alert:view` |
+| 公告管理 `/announcements` | 公告发布 / 修改 / 停启用 / 删除；顶栏公告铃铛（未读红点 + 弹层阅读） | `announcement:view`（管理需 `announcement:manage`） |
 | 数据大屏 `/screen` | 全屏深色大屏（独立布局、不在侧栏），复用现有接口聚合展示 | `dashboard:view` 或 `stats:view` |
 | 登录 `/login` | **登录与注册合一**：单一路由，左图右表单 / 右图左表单侧滑切换 | 公开 |
 
@@ -178,7 +187,7 @@ Devices.vue
 | 目录 | 内容 |
 | --- | --- |
 | `index.js` | 服务入口：中间件顺序、路由挂载、健康检查、全局错误处理 |
-| `routes/` | 业务路由 **14 组**：`auth` `users` `groups` `dashboard` `devices` `firmware` `ota` `product` `alert` `subscribe` `stats` `system` `mqtt` `mqtt-logs` |
+| `routes/` | 业务路由 **16 组**：`auth` `users` `groups` `dashboard` `devices` `device-groups` `firmware` `ota` `product` `alert` `announcements` `subscribe` `stats` `system` `mqtt` `mqtt-logs` |
 | `services/auth.js` | token 签发与校验、用户/权限查询、`authenticate` / `optionalAuth` / `requirePermission` 中间件 |
 | `services/config-store.js` | `config.json` 持久化 + process.env 同步 + 脱敏（**必须第一个 import**） |
 | `services/storage.js` | 统一文件存储抽象：`STORAGE_MODE=local`（本机 `server/uploads/`）或 `oss`（MinIO/S3 兼容，`MINIO_*` 配置）；固件/头像的存取删除统一走此层 |
@@ -187,6 +196,7 @@ Devices.vue
 | `services/push.js` | SSE 连接表 + Redis Pub/Sub 多实例推送 |
 | `services/mqtt.js` | EMQX 双通道（长连接 + REST API）自动降级 |
 | `services/device-info.js` | 设备信息上报归一化落库 |
+| `services/device-ownership.js` | 设备归属过滤（`owner_id` → 用户）：`ownerWhere` 生成过滤 SQL、越权访问统一按 404 处理，管理员以 `user:manage` 权限点判定 |
 | `services/api-logger.js` | API 调用日志（SQLite 明细 + Redis 计数） |
 | `services/user-activity.js` | 用户行为埋点 + 在线状态（Redis 优先，降级内存） |
 | `services/device-monitor.js` | 心跳超时扫描（60s 定时 + Redis 分布式锁） |
@@ -261,7 +271,7 @@ router.post('/', canEdit, handler);
 
 ### 5.3 权限点模型
 
-权限点采用 `模块:动作` 命名，定义在 `db/auth-schema.js` 的 `PERMISSIONS`，前端路由 `meta.perm` 与后端 `requirePermission()` 共用同一份定义，共 **18 个**：
+权限点采用 `模块:动作` 命名，定义在 `db/auth-schema.js` 的 `PERMISSIONS`，前端路由 `meta.perm` 与后端 `requirePermission()` 共用同一份定义，共 **20 个**：
 
 | 模块 | 权限点 |
 | --- | --- |
@@ -272,15 +282,15 @@ router.post('/', canEdit, handler);
 | 产品 | `product:view` `product:manage` |
 | 告警 | `alert:view` `alert:handle` |
 | 监控 | `stats:view` |
-| 系统 | `user:view` `user:manage` `group:view` `group:manage` `system:manage` |
+| 系统 | `announcement:view` `announcement:manage` `system:manage` `user:view` `user:manage` `group:view` `group:manage` |
 
 三个内置用户组（`is_system=1`）：
 
 | 用户组 | code | 权限范围 |
 | --- | --- | --- |
-| 超级管理员 | `super_admin` | 全部权限点（权限集不可修改） |
-| 运维管理员 | `ops_admin` | 设备/固件/OTA/产品/告警的查看与操作，**不含**用户与用户组管理 |
-| 只读访客 | `viewer` | 各模块仅查看 |
+| 超级管理员 | `super_admin` | 全部 20 个权限点（权限集不可修改） |
+| 运维管理员 | `ops_admin` | 设备/固件/OTA/产品/告警的查看与操作 + 公告查看 + API 统计，**不含**用户与用户组管理 |
+| 只读访客 | `viewer` | 各模块仅查看（含公告），无 API 统计 |
 
 ### 5.4 中间件三件套
 
@@ -363,7 +373,9 @@ user_groups 1───N users          user_groups 1───N group_permissions
 | `thing_properties` | 产品物模型属性定义（`identifier`/`data_type`/`access_mode`/`unit`） |
 | `device_shadows` | 设备影子双态（`desired`/`reported` JSON + 双版本号） |
 | `device_prop_history` | 物模型自定义属性历史（EAV） |
-| `alerts` | 告警；新增列 `rule_id`/`rule_eval_at`（规则引擎冷却用，可空以兼容人工告警） |
+| `announcements` | 系统公告（`title`/`content`/`level`/`enabled`/`publisher`） |
+| `announcement_reads` | 公告已读记录（用户 × 公告联合主键，幂等；删除公告级联清理） |
+| `alerts` | 告警；含规则引擎列 `rule_id`/`rule_eval_at`（可空以兼容人工告警） |
 
 关键索引：`idx_duj_task`、`idx_duj_device`、`idx_users_group`。
 
@@ -519,3 +531,24 @@ start.bat / start.sh          ← 双击 / shell 入口（负责找到 node 并�
 
 - **ABI 探测必须真正实例化数据库**。`better-sqlite3` 对原生绑定惰性加载，只 `require` 任何 Node 版本都"成功"。
 - **进程清理按 PID 定向操作**，内置自身 PID 与父进程保护，避免误杀终端。
+
+---
+
+## 11. 持续集成（GitHub Actions）
+
+`.github/workflows/node.js.yml`，2026-11-02 起：
+
+| 项 | 值 |
+| --- | --- |
+| 触发 | push / PR 到 `main` + 手动（`workflow_dispatch`） |
+| 矩阵 | Node `20.x` / `22.x`（fail-fast 关闭，两个版本互不连坐） |
+| 并发 | 同分支新提交自动取消旧任务（`concurrency` + `cancel-in-progress`） |
+| 权限 | `contents: read` 最小权限 |
+
+单 job 依次执行（仓库无测试脚本，暂无 `npm test`）：
+
+1. **管理端**：`npm ci` → `npm run build`（Vue 3 + Vite 生产构建）
+2. **移动端**：`mobile/` 内 `npm ci` → `npm run build:h5`（uni-app H5 产物）
+3. **后端**：`server/` 内 `npm ci`（Express 无构建步骤，仅校验依赖可安装）
+
+`setup-node` 的 npm 缓存同时挂三个 lockfile（根目录 / `mobile/` / `server/`）。

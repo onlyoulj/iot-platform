@@ -8,15 +8,17 @@ IoT 物联网管理平台的全部文档。按用途分为五类，点击进入�
 
 | 分类 | 文档 | 适合谁读 | 一句话说明 |
 | --- | --- | --- | --- |
-| 📐 架构 | [ARCHITECTURE.md](./ARCHITECTURE.md) | 研发 / 验收 / 运维 | 系统总览、前后端分层、鉴权与权限体系（18 权限点）、数据模型、设备侧链路 |
-| 🔌 接口 | [API.md](./API.md) | 研发 / 对接方 | 后端接口契约（15 节：仪表盘/设备/设备运维/固件/OTA/产品物模型/告警/告警规则/通知渠道/订阅/认证/用户/用户组/统计/系统/MQTT）、字段说明、请求/响应示例 |
+| 📐 架构 | [ARCHITECTURE.md](./ARCHITECTURE.md) | 研发 / 验收 / 运维 | 系统总览、前后端分层、鉴权与权限体系（20 权限点）、数据模型、设备侧链路、CI |
+| 🔌 接口 | [API.md](./API.md) | 研发 / 对接方 | 后端接口契约（17 节：仪表盘/设备/设备运维/固件/OTA/产品物模型/告警/告警规则/通知渠道/订阅/认证/用户/用户组/统计/系统/MQTT/公告）、字段说明、请求/响应示例 |
 | 🚀 接入 | [INTEGRATION.md](./INTEGRATION.md) | **设备厂商 / 对接方 / 新人** | **接入指南**：接入流程、接口说明、鉴权方式、常见问题、代码示例 |
-| 📡 设备接入 | [MQTT.md](./MQTT.md) | 设备厂商 / 嵌入式开发 | MQTT(EMQX) 设备接入：连接信息、主题约定、消息格式、上报、排查 |
-| ⚡ 性能 | [PERFORMANCE.md](./PERFORMANCE.md) | 前端研发 | 代码分割、静态资源压缩、加载/渲染优化、性能指标体系 |
+| 📡 设备接入 | [MQTT.md](./MQTT.md) | 设备厂商 / 嵌入式开发 | MQTT(EMQX) 设备接入：连接信息、主题约定、消息格式（升级/控制/影子）、上报、排查 |
+| 🗄 存储 | [minio.md](./minio.md) | 运维 / 部署 | 固件/头像存储双模式（本机 / MinIO OSS）切换与配置 |
+| 📱 客户端 | [wxapp/README.md](../wxapp/README.md) | 小程序开发 | 微信小程序：导入、服务器配置、合法域名、页面与权限矩阵（16 页） |
+| ⚡ 性能 | [PERFORMANCE.md](./PERFORMANCE.md) | 前端研发 | 管理端 Web 代码分割、静态资源压缩、加载/渲染优化、性能指标体系 |
 | 📊 优化 | [OPTIMIZATION.md](./OPTIMIZATION.md) | 研发 | 优化记录与前后对比、已修复遗留项 |
 | 📝 变更 | [CHANGELOG.md](./CHANGELOG.md) | 所有人 | 文档变更说明 |
 
-> 📌 **2026-10-15 功能迭代已同步**：新增设备分组、指标趋势图、远程控制面板、物模型 / 设备影子、自定义属性历史、生命周期时间轴、告警规则引擎、通知渠道、数据大屏、登录注册合一。接口契约见 [API.md](./API.md) §2.2 / §5.1 / §6.1 / §6.2 / §12–§15，架构见 [ARCHITECTURE.md](./ARCHITECTURE.md) §7.6。
+> 📌 **2026-11-11 多端形态已同步**：管理端有 Web（本仓库 `src/`）、uni-app 移动端（`mobile/`）、原生微信小程序（`wxapp/`）三种客户端，共用同一套 REST API 与 20 个权限点；新增微信小程序接入说明见 [wxapp/README.md](../wxapp/README.md)。控制指令下行报文为 `{type:'control', data:{cmd_id, action, ...params}}`（2026-11-12 起 `cmd_id` 恢复下发，建议回执原样回传），设备侧注意 [MQTT.md](./MQTT.md) §4.2。CI 见 [ARCHITECTURE.md](./ARCHITECTURE.md) §11。
 
 ---
 
@@ -31,6 +33,7 @@ IoT 物联网管理平台的全部文档。按用途分为五类，点击进入�
 1. 先读 [INTEGRATION.md](./INTEGRATION.md)「管理端接入」章节 —— 登录取 token、Bearer 鉴权、权限点
 2. 接口清单查 [API.md](./API.md) §1–§6, §8–§10
 3. 权限体系原理查 [ARCHITECTURE.md](./ARCHITECTURE.md) §5
+4. 做移动端 / 小程序客户端看 `mobile/`（uni-app）与 [wxapp/README.md](../wxapp/README.md)（原生小程序）
 
 ### 我是新人 / 接手项目
 1. 先读 [ARCHITECTURE.md](./ARCHITECTURE.md) 全文 —— 建立系统全景
@@ -50,7 +53,7 @@ IoT 物联网管理平台的全部文档。按用途分为五类，点击进入�
 - 所有接口响应统一为 `{ "code": 0, "message": "ok", "data": {} }`，`code === 0` 为成功。
 - 设备侧接口（`/api/subscribe/*`）使用**真实 HTTP 状态码**（403/404），是统一协议的有意例外。
 - 字段命名统一 `snake_case`，前端不做重命名。
-- 权限点命名 `模块:动作`（如 `device:edit`），前后端共用同一份定义，共 18 个。
+- 权限点命名 `模块:动作`（如 `device:edit`），前后端共用同一份定义，共 20 个。
 - 文档中的示例地址均为 `http://<host>:3000`，请按实际部署替换。
 
 ---

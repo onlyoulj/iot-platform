@@ -11,9 +11,11 @@
 
 | 调用方 | 鉴权方式 | 接口前缀 | 响应约定 |
 | --- | --- | --- | --- |
-| 管理端（后台/二次开发） | `Authorization: Bearer <token>`（登录会话） | `/api/auth` `/api/users` `/api/groups` `/api/dashboard` `/api/devices` `/api/firmware` `/api/ota` `/api/products` `/api/alerts` `/api/stats` `/api/system` | 业务 code（`0` 成功）+ HTTP 200 |
+| 管理端（后台/二次开发） | `Authorization: Bearer <token>`（登录会话） | `/api/auth` `/api/users` `/api/groups` `/api/dashboard` `/api/devices` `/api/device-groups` `/api/firmware` `/api/ota` `/api/products` `/api/alerts` `/api/announcements` `/api/stats` `/api/system` | 业务 code（`0` 成功）+ HTTP 200 |
 | 设备侧（嵌入式端） | `?token=<HMAC>`（订阅凭证） | `/api/subscribe/:key` `/:key/download` `/:key/events` `/:key/report` `/:key/info` | **真实 HTTP 状态码**（403/404），便于嵌入式端按状态码分支 |
 | MQTT 通道（可选实时） | EMQX 客户端账号 `os`/`os` | 订阅 `device/{id}/downlink` | JSON 信封，毫秒级送达 |
+
+> 管理端已有三种客户端实现共用上述接口：Web 管理后台（`src/`）、uni-app 移动端（`mobile/`）、原生微信小程序（`wxapp/`，见 [wxapp/README.md](../wxapp/README.md)）。二次开发可直接对接同一套接口。
 
 - **Base URL**：`http://<host>:3000/api`（开发环境前端经 Vite 代理为 `/api`）
 - **数据格式**：`application/json`，固件上传为 `multipart/form-data`
@@ -105,7 +107,7 @@ curl http://localhost:3000/api/devices \
 - token 为无状态 HMAC，服务端不落库，**轮换 `AUTH_SECRET` 即全量失效**。
 - 无主动吊销能力（设计取舍：无需维护会话表）。
 
-### 4. 权限点（共 18 个）
+### 4. 权限点（共 20 个）
 
 管理端接口按 `模块:动作` 权限点控制。token 不含权限，每次请求实时查库，改用户组权限**立即生效**。
 
@@ -118,15 +120,15 @@ curl http://localhost:3000/api/devices \
 | 产品 | `product:view` `product:manage` |
 | 告警 | `alert:view` `alert:handle` |
 | 监控 | `stats:view` |
-| 系统 | `user:view` `user:manage` `group:view` `group:manage` `system:manage` |
+| 系统 | `announcement:view` `announcement:manage` `system:manage` `user:view` `user:manage` `group:view` `group:manage` |
 
 ### 5. 内置用户组
 
 | 用户组 | code | 权限范围 |
 | --- | --- | --- |
-| 超级管理员 | `super_admin` | 全部权限（权限集不可修改） |
-| 运维管理员 | `ops_admin` | 设备/固件/OTA/产品/告警 + API 统计，**不含**用户组与系统配置管理 |
-| 只读访客 | `viewer` | 各模块仅查看，无 API 统计 |
+| 超级管理员 | `super_admin` | 全部 20 个权限点（权限集不可修改） |
+| 运维管理员 | `ops_admin` | 设备/固件/OTA/产品/告警 + 公告查看 + API 统计，**不含**用户组与系统配置管理 |
+| 只读访客 | `viewer` | 各模块仅查看（含公告），无 API 统计 |
 
 > 提权防护：仅超管可分配 `super_admin` 组、仅超管可授予 `user:manage`/`group:manage`、保护最后一个可用超管、不能改自己的组/删自己。
 
@@ -140,7 +142,7 @@ curl http://localhost:3000/api/devices \
 
 > ⚠️ 生产环境务必通过 `AUTH_SECRET` 覆盖签名密钥并修改默认密码。注册功能可用 `AUTH_ALLOW_REGISTER=false` 关闭。
 
-### 2.7 管理端新增能力（2026-10-15）
+### 2.7 管理端新增能力（2026-10-15 起累计）
 
 | 能力 | 页面 / 接口 | 说明 |
 | --- | --- | --- |
@@ -152,6 +154,8 @@ curl http://localhost:3000/api/devices \
 | 告警规则引擎 | `/alert` + `/api/alerts/rules` | 按电量 / 信号 / 离线自动评估生成告警（60s 扫描 + 冷却） |
 | 通知渠道 | `/api/alerts/channels` | 企微 / 钉钉 / 飞书 / webhook / email 推送告警 |
 | 数据大屏 | `/screen` | 全屏聚合展示，复用现有接口 |
+| 系统公告 | `/announcements` + `/api/announcements` | 发布/停启用/删除 + 按用户已读；顶栏铃铛未读红点（2026-10-16） |
+| 接入指南页 | `/api-guide` | 系统内在线接入文档（接口速查 + MQTT 接入 Tab），对接方可在系统内直接查阅 |
 
 ---
 
@@ -378,7 +382,7 @@ mosquitto_sub -h 129.204.31.17 -p 1883 \
 
 | type | 场景 | 设备动作 |
 | --- | --- | --- |
-| `control` | 管理端远程控制（如 `reboot`） | 读取 `data.action` 与同级参数（如 `data.delay`）执行指令；回执 `control_ack`（`code`/`message`/`result`，`cmd_id` 可省略），平台据此推进指令状态 `sent→delivered→success/timeout` |
+| `control` | 管理端远程控制（如 `reboot`） | 记录 `data.cmd_id`（格式 `cmd-{设备ID}-{时间戳}-{随机}`，所有动作均携带）；读取 `data.action` 与同级参数（如 `data.delay`）执行指令；回执 `control_ack`（`code`/`message`/`result`，建议原样回传 `cmd_id`，省略时平台按设备匹配最早未终态指令），平台据此推进指令状态 `sent→delivered→success/timeout` |
 | `shadow_set` | 管理端下发期望值（物模型） | 应用 `desired` 到本地，执行后上报 `shadow_report` 回写 `reported` |
 | `test` | 管理端「测试消息」按钮 | 连通性验证 |
 
@@ -395,10 +399,12 @@ mosquitto_sub -h 129.204.31.17 -p 1883 \
 | 认证 | `/api/auth` | — | — | `POST /login` `GET /me` `POST /password` |
 | 仪表盘 | `/api/dashboard` | `dashboard:view` | — | `/stats` `/trend` `/product-distribution` |
 | 设备 | `/api/devices` | `device:view` | `device:edit` / `device:delete` | `GET /` `/stats` `/:id` `POST /` `PUT /:id` |
+| 设备分组 | `/api/device-groups` | `device:view` | `device:edit` | `GET /`（树） `POST /` `PUT /:id` `DELETE /:id` |
 | 固件 | `/api/firmware` | `firmware:view` | `firmware:manage` | `/upload` `/:id/publish` `/:id/deprecate` |
 | OTA | `/api/ota` | `ota:view` | `ota:manage` | `GET /:id/jobs` `POST /:id/push` `/:id/pause` `/:id/resume` |
 | 产品 | `/api/products` | `product:view` | `product:manage` | `GET /` `/:id` `POST /` |
 | 告警 | `/api/alerts` | `alert:view` | `alert:handle` | `/stats` `/:id/handle` `/read-all` |
+| 公告 | `/api/announcements` | `announcement:view` | `announcement:manage` | `GET /` `/unread` `/:id` `POST /` `PUT /:id` `POST /:id/read` |
 | 用户 | `/api/users` | `user:view` | `user:manage` | `/online` `/activities` `/:id/password` |
 | 用户组 | `/api/groups` | `group:view` | `group:manage` | `GET /` `/:id` `PUT /:id` |
 | API 统计 | `/api/stats` | `stats:view` | — | `/overview` `/trend` `/by-path` `/slow` `/recent` |
@@ -406,11 +412,12 @@ mosquitto_sub -h 129.204.31.17 -p 1883 \
 | MQTT 日志 | `/api/mqtt-logs` | `stats:view` | — | `/overview` `/trend` `/by-device` `/recent` |
 | 系统 | `/api/system` | `system:manage` | `system:manage` | `GET /config` `PUT /config` `GET /info` `/scan-offline` |
 | 健康检查 | `/api/health` | 公开 | — | `GET /` |
-| 页脚 | `/api/system/footer` | 公开 | — | `GET /` |
 | 设备运维 | `/api/devices/:id` | `device:view` | `device:edit` | `/metrics` `/commands` `/command` `/shadow*` `/props-history` `/timeline` `/info` |
 | 物模型 | `/api/products/:id/properties` | `product:view` | `product:manage` | `GET` / `POST` / `PUT` / `DELETE` |
 | 告警规则 | `/api/alerts/rules` | `alert:view` | `alert:handle` | `GET` / `POST` / `PUT` / `DELETE` / `test` |
 | 通知渠道 | `/api/alerts/channels` | `alert:view` | `alert:handle` | `GET` / `types` / `POST` / `PUT` / `DELETE` / `test` |
+
+> 页脚文案已改为构建/启动时从 `server/config.json` 注入（`FOOTER_*`），不再提供 `/api/system/footer` 接口。
 
 > ⚠️ 权限点**不存在** `device:manage`；MQTT 写操作用 `['ota:manage','device:edit']`（满足其一即可）。
 

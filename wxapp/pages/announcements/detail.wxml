@@ -1,0 +1,40 @@
+<view class="page anim-page">
+  <empty-state wx:if="{{loading}}" loading="{{true}}" />
+  <empty-state wx:elif="{{notFound}}" text="公告不存在或已被删除" />
+
+  <view wx:elif="{{item}}" class="doc-card anim-rise">
+    <text class="doc-title">{{item.title}}</text>
+    <text class="doc-publisher">{{item.publisher || '平台'}} · 发布</text>
+    <view class="doc-rule" />
+    <view class="doc-meta">
+      <text class="chip {{item.levelTone}}">{{item.levelText}}</text>
+      <text class="doc-time">{{item.time}}</text>
+    </view>
+
+    <text class="doc-body">{{item.content}}</text>
+
+    <view class="doc-kv">
+      <text class="k">级别</text>
+      <text class="v">{{item.levelText}}</text>
+    </view>
+    <view class="doc-kv">
+      <text class="k">发布时间</text>
+      <text class="v">{{item.time}}</text>
+    </view>
+    <view wx:if="{{item.updatedText}}" class="doc-kv">
+      <text class="k">更新时间</text>
+      <text class="v">{{item.updatedText}}</text>
+    </view>
+    <view class="doc-kv">
+      <text class="k">阅读状态</text>
+      <text class="v {{item.read ? 'success' : 'warn'}}">{{item.read ? '已读' : '未读'}}</text>
+    </view>
+
+    <view wx:if="{{!item.read}}" class="doc-actions">
+      <button class="btn btn-primary" bindtap="markRead">标记已读</button>
+    </view>
+    <view wx:else class="read-tip">
+      <text>✓ 已读{{item.readAt ? ' · ' + item.readAt : ''}}</text>
+    </view>
+  </view>
+</view>

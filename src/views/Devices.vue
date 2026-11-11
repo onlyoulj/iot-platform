@@ -552,6 +552,7 @@
                 <span class="ctrl-item__cmd">{{ c.action }}</span>
                 <span class="ctrl-item__time">{{ formatDateTime(c.created_at) }}</span>
               </div>
+              <div v-if="c.cmd_id" class="ctrl-item__cmdid">指令 ID：{{ c.cmd_id }}</div>
               <div v-if="c.params" class="ctrl-item__params">{{ c.params }}</div>
               <div v-if="c.result" class="ctrl-item__result">{{ c.result }}</div>
             </div>
@@ -2035,6 +2036,13 @@ onMounted(() => {
   margin-left: auto;
   font-size: 11px;
   color: #909399;
+}
+.ctrl-item__cmdid {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #2b6de8;
+  font-family: Consolas, Monaco, monospace;
+  word-break: break-all;
 }
 .ctrl-item__params,
 .ctrl-item__result {

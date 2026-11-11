@@ -1,0 +1,41 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5rpx 16rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  line-height: 1.6;
+  background: #f3f4f7;
+  color: #8a8f99;
+  white-space: nowrap;
+}
+
+.pill.primary {
+  background: #e8f0fe;
+  color: #2b6de8;
+}
+
+.pill.success {
+  background: #e8f8f1;
+  color: #22b07d;
+}
+
+.pill.danger {
+  background: #fdeeec;
+  color: #f0654f;
+}
+
+.pill.warning {
+  background: #fff6e5;
+  color: #d99a00;
+}
+
+.pill.purple {
+  background: #f1ebfe;
+  color: #8a63f4;
+}
+
+.pill.muted {
+  background: #f3f4f7;
+  color: #8a8f99;
+}

@@ -1,0 +1,239 @@
+.firmware-page {
+  padding-top: 4rpx;
+  padding-bottom: 160rpx;
+}
+
+.filter-bar {
+  padding: 16rpx 24rpx 8rpx;
+}
+
+.search {
+  height: 72rpx;
+  background: #ffffff;
+  border-radius: 36rpx;
+  padding: 0 28rpx;
+  font-size: 26rpx;
+}
+
+.product-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 14rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 999rpx;
+  background: #e8f0fe;
+  color: #2b6de8;
+  font-size: 23rpx;
+}
+
+.chip-x {
+  margin-left: 10rpx;
+  font-size: 20rpx;
+}
+
+.status-tabs {
+  display: flex;
+  margin-top: 14rpx;
+}
+
+.status-tab {
+  margin-right: 28rpx;
+  padding: 8rpx 0;
+  font-size: 26rpx;
+  color: #8a8f99;
+  position: relative;
+}
+
+.status-tab.active {
+  color: #2b6de8;
+  font-weight: 600;
+}
+
+.status-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 28rpx;
+  height: 5rpx;
+  border-radius: 3rpx;
+  background: #2b6de8;
+  transform: translateX(-50%);
+}
+
+.fw-card {
+  padding: 24rpx 28rpx;
+}
+
+.fw-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fw-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #30343d;
+  margin-right: 14rpx;
+}
+
+.fw-meta {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+}
+
+.fw-meta .chip {
+  margin-right: 10rpx;
+  margin-bottom: 6rpx;
+  max-width: 100%;
+}
+
+.fw-rows {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 12rpx;
+}
+
+.fw-row {
+  font-size: 21rpx;
+  color: #8a8f99;
+  margin-right: 22rpx;
+  margin-bottom: 4rpx;
+}
+
+.fw-desc {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #5a6070;
+  line-height: 1.6;
+}
+
+.fw-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #f0f1f4;
+}
+
+.fw-actions .btn {
+  margin-left: 12rpx;
+}
+
+.load-more {
+  text-align: center;
+  padding: 20rpx 0 30rpx;
+  font-size: 22rpx;
+  color: #b3b8c2;
+}
+
+.field {
+  margin-bottom: 26rpx;
+}
+
+.label {
+  display: block;
+  font-size: 25rpx;
+  color: #5a6070;
+  margin-bottom: 12rpx;
+}
+
+.req {
+  color: #f0654f;
+}
+
+.input {
+  background: #f5f6fa;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  height: 84rpx;
+}
+
+.picker {
+  background: #f5f6fa;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+}
+
+.textarea {
+  width: 100%;
+  height: 130rpx;
+  background: #f5f6fa;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 26rpx;
+}
+
+.hint {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #b3b8c2;
+  line-height: 1.6;
+}
+
+.file-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f5f6fa;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+}
+
+.file-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 25rpx;
+  color: #30343d;
+}
+
+.file-placeholder {
+  flex: 1;
+  font-size: 25rpx;
+  color: #b3b8c2;
+}
+
+.file-size {
+  flex: 0 0 auto;
+  margin-left: 14rpx;
+  font-size: 21rpx;
+  color: #2b6de8;
+}
+
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  margin: 8rpx 0 6rpx;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 12rpx;
+  border-radius: 6rpx;
+  background: #eef0f4;
+  overflow: hidden;
+}
+
+.progress-inner {
+  height: 100%;
+  border-radius: 6rpx;
+  background: linear-gradient(90deg, #5a9cf8, #2b6de8);
+  transition: width 0.2s linear;
+}
+
+.progress-text {
+  flex: 0 0 auto;
+  width: 76rpx;
+  text-align: right;
+  font-size: 21rpx;
+  color: #5a6070;
+}

@@ -1,0 +1,71 @@
+.chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 210rpx;
+  padding-top: 16rpx;
+}
+
+.bar-wrap {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bar-col {
+  width: 100%;
+  height: 172rpx;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.bar {
+  width: 58%;
+  max-width: 18rpx;
+  min-width: 5rpx;
+  border-radius: 6rpx 6rpx 2rpx 2rpx;
+  transform-origin: bottom center;
+}
+
+.bar.primary {
+  background: linear-gradient(180deg, #5a9cf8, #2b6de8);
+}
+
+.bar.battery {
+  background: linear-gradient(180deg, #4fd6a0, #22b07d);
+}
+
+.bar.signal {
+  background: linear-gradient(180deg, #5a9cf8, #2b6de8);
+}
+
+.bar.purple {
+  background: linear-gradient(180deg, #a78bfa, #8a63f4);
+}
+
+.bar-label {
+  margin-top: 8rpx;
+  font-size: 17rpx;
+  color: #b3b8c2;
+  white-space: nowrap;
+  transform: scale(0.94);
+}
+
+.bubble {
+  position: absolute;
+  right: 0;
+  top: -8rpx;
+  max-width: 90%;
+  padding: 8rpx 16rpx;
+  border-radius: 12rpx;
+  background: rgba(48, 52, 61, 0.92);
+  color: #ffffff;
+  font-size: 21rpx;
+  z-index: 3;
+}

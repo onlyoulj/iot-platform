@@ -5,14 +5,17 @@
  * 经 mqtt.publishToDevice 走 device/{id}/downlink（MQTT 客户端优先，REST API 兜底）。
  *
  * 下行报文（对齐 docs/MQTT.md §4.2）：
- *   { "type":"control", "timestamp":"...", "data":{ "action":"reboot", "delay":3 } }
- * params 中的字段直接展开进 data，action 为保留字段且始终由服务端写入。
- * cmd_id 仅用于服务端日志与回执关联，不再出现在下行报文中。
+ *   { "type":"control", "timestamp":"...", "data":{ "cmd_id":"cmd-9-20261112103000-a1b2", "action":"reboot", "delay":3 } }
+ * params 中的字段直接展开进 data；action 与 cmd_id 为保留字段，始终由服务端写入，
+ * 参数中的同名键会被覆盖。所有动作（预设模板与自定义）统一携带 cmd_id。
+ *
+ * cmd_id 生成规则：cmd-{设备ID}-{yyyyMMddHHmmss}-{4位随机}，
+ * 含设备号与时间戳，便于日志检索与多端展示。
  *
  * 回执：设备执行后向 device/{id}/uplink 上报
  *   { type:'control_ack', data:{ cmd_id?, code, message, result } }
- * 新固件可不回传 cmd_id：此时按 topic 解析设备，匹配该设备最早一条未终态指令。
- * 仍兼容回传 cmd_id 的旧固件。
+ * 建议设备原样回传下行 data 中的 cmd_id 以精确关联；
+ * 未回传时服务端按 topic 解析设备，匹配该设备最早一条未终态指令（兼容旧固件）。
  *
  * 与 OTA 升级指令（type=upgrade）共用同一下行通道，互不干扰。
  */
@@ -30,8 +33,12 @@ function nowLocal() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }
 
-function genCmdId() {
-  return `cmd-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+/** cmd_id：cmd-{设备ID}-{yyyyMMddHHmmss}-{4位随机}，含设备号与时间戳 */
+function genCmdId(deviceId) {
+  const d = new Date();
+  const ts = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  const rand = Math.random().toString(36).slice(2, 6);
+  return `cmd-${deviceId}-${ts}-${rand}`;
 }
 
 /**
@@ -70,7 +77,7 @@ export async function sendCommand(device, input) {
   const paramsStr = JSON.stringify(params);
   if (paramsStr.length > 4096) throw new Error('参数过大（最多 4096 字符）');
 
-  const cmdId = genCmdId();
+  const cmdId = genCmdId(device.id);
   const operator = String(input?.operator || '').slice(0, 64);
   const ts = new Date().toISOString();
 
@@ -79,9 +86,10 @@ export async function sendCommand(device, input) {
     `INSERT INTO device_control_logs (device_id, cmd_id, action, params, status, operator) VALUES (?, ?, ?, ?, 'sent', ?)`
   ).run(device.id, cmdId, action.slice(0, 64), paramsStr, operator);
 
-  // action 放在最前，且不允许被 params 同名键覆盖
-  const data = { action, ...params };
+  // action / cmd_id 为保留字段：放在最前展开参数，再回写，不允许被 params 同名键覆盖
+  const data = { action, cmd_id: cmdId, ...params };
   data.action = action;
+  data.cmd_id = cmdId;
   const payload = { type: 'control', timestamp: ts, data };
   const topics = await mqtt.publishToDevice(device, payload, { qos: 1 });
 

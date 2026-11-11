@@ -17,12 +17,14 @@
 | 固件管理 | `/firmware` | 上传（含 MD5 校验）、发布、废弃、批量删除 | `firmware:view`（写需 `firmware:manage`） |
 | OTA 升级 | `/ota` | 任务创建、暂停/恢复/取消、进度追踪、失败设备明细、灰度组 | `ota:view`（写需 `ota:manage`） |
 | 告警中心 | `/alert` | 三页签：告警列表 / **规则引擎** / **通知渠道** | `alert:view`（处置需 `alert:handle`） |
+| 公告管理 | `/announcements` | 公告发布 / 停启用 / 删除、按用户已读；顶栏铃铛未读红点 | `announcement:view`（管理需 `announcement:manage`） |
 | 数据大屏 | `/screen` | 全屏深色大屏，聚合统计、趋势、消息流（值班/演示） | `dashboard:view` 或 `stats:view` |
 | 用户管理 | `/users` | 用户增删改、重置密码、用户组分配 | `user:view`（写需 `user:manage`） |
 | 用户组权限 | `/groups` | 用户组与权限点管理 | `group:view`（写需 `group:manage`） |
 | API 统计 | `/stats` | API 调用量 / 错误率 / 慢请求 / Top 接口 | `stats:view` |
 | MQTT 监控 | `/mqtt-stats` | MQTT 收发趋势 / 通道 / 设备维度统计 | `stats:view` |
 | 系统管理 | `/system` | 系统配置（热更新）、运行信息、离线扫描 | `system:manage` |
+| 接入指南 | `/api-guide` | 系统内在线接入文档（接口速查、权限点、MQTT 接入） | 登录 |
 
 ---
 
@@ -138,6 +140,8 @@ npm run dev
 npm run build      # 产物输出到 dist/
 npm run preview    # 本地预览构建产物
 ```
+
+> **CI**：推送 / PR 到 `main` 会触发 GitHub Actions（`.github/workflows/node.js.yml`），在 Node 20.x / 22.x 矩阵上依次校验管理端生产构建、移动端 H5 构建与后端依赖安装，详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) §11。
 
 ---
 
@@ -261,7 +265,10 @@ iot-platform/
 │   │   ├── alert-notify.js   # 告警通知渠道推送
 │   │   ├── api-logger.js     # API 调用日志
 │   │   └── user-activity.js  # 用户行为日志 + 在线心跳
-│   └── routes/                # 业务路由（14 组：auth/users/groups/dashboard/devices/firmware/ota/product/alert/subscribe/stats/system/mqtt/mqtt-logs）
+│   └── routes/                # 业务路由（16 组：auth/users/groups/dashboard/devices/device-groups/firmware/ota/product/alert/announcements/subscribe/stats/system/mqtt/mqtt-logs）
+├── mobile/                    # uni-app 移动端（H5 / Android WebView）
+├── wxapp/                     # 原生微信小程序（16 页 + 通用组件，见 wxapp/README.md）
+├── esp32/                     # ESP-IDF 设备端组件（MQTT 接入）
 └── docs/                      # 项目文档
 ```
 
@@ -274,13 +281,14 @@ iot-platform/
 | 文档 | 内容 |
 | --- | --- |
 | [docs/README.md](docs/README.md) | 文档索引与分类导航 |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 系统总览、前后端架构、鉴权与权限体系（18 权限点）、数据模型 |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | 系统总览、前后端架构、鉴权与权限体系（20 权限点）、数据模型、CI |
 | [docs/API.md](docs/API.md) | 后端接口契约与字段说明 |
 | [docs/INTEGRATION.md](docs/INTEGRATION.md) | **接入指南**：接入流程、接口说明、鉴权方式、常见问题、示例 |
 | [docs/MQTT.md](docs/MQTT.md) | MQTT(EMQX) 设备接入文档：连接信息、主题、消息格式、上报、排查 |
 | [docs/PERFORMANCE.md](docs/PERFORMANCE.md) | 前端性能调优方案与指标体系 |
 | [docs/OPTIMIZATION.md](docs/OPTIMIZATION.md) | 优化记录与前后对比 |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | 文档变更说明 |
+| [wxapp/README.md](wxapp/README.md) | 微信小程序：导入、服务器配置、合法域名、页面与权限矩阵 |
 
 `docs/tech-doc/` 为交付级技术文档（含 `tech-doc.md` 源、`.docx`/`.pptx` 产物与生成脚本），独立于在线文档。
 

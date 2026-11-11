@@ -4,6 +4,58 @@
 
 ---
 
+## 2026-11-12 控制指令下行恢复携带 cmd_id（对 2026-10-31 变更的再调整）
+
+所有动作（预设模板与自定义）下发的控制报文重新携带 `cmd_id`，设备可精确关联回执：
+
+- 下行 `data` 新增保留字段 `cmd_id`，格式 **`cmd-{设备ID}-{yyyyMMddHHmmss}-{4位随机}`**（按设备号 + 时间戳生成）；与 `action` 一样由服务端写入，参数同名键被忽略。信封结构不变：`{ type:'control', timestamp, data:{ cmd_id, action, ...params } }`。
+- 服务端回执监听不变（`registerControlAck` 挂 `device/+/uplink`）：**建议设备原样回传下行 `data.cmd_id`**（`control_ack.data.cmd_id`）实现精确关联；不回传时仍按 topic 匹配该设备最早一条未终态指令，旧固件无需改造。
+- 多端同步：Web 管理端、uni-app 移动端、微信小程序的「远程控制」面板均在下发后展示最近指令 ID 与送达状态，指令历史列表展示指令 ID。
+- 响应结构不变：`POST /api/devices/:id/command` 仍返回 `{ cmd_id, delivered, topics }`；`GET /:id/commands` 仍含 `cmd_id`。
+- 文档同步：API.md §2.2、MQTT.md §4.2（含新报文示例与字段表）、INTEGRATION.md §四。
+
+---
+
+## 2026-11-12 全量文档同步（本轮）
+
+对照代码现状核对 `docs/` 全部文档，修正自 2026-10-31 之后累积的过时内容：
+
+- **权限点 18 → 20**：补齐 2026-10-16 公告模块新增的 `announcement:view` / `announcement:manage`（ARCHITECTURE §5.3、INTEGRATION §二、README 文档索引、docs/README 文档约定同步更正；定义源 `server/db/auth-schema.js`）。内置组口径同步：`ops_admin` / `viewer` 均含 `announcement:view`。
+- **路由组 14 → 16**：补 `announcements`（公告）与 `device-groups`（设备分组）两组（ARCHITECTURE §4、根 README 目录结构）。
+- **服务清单补 `device-ownership.js`**（设备归属过滤：`ownerWhere` / `isDeviceAdmin` / 设备级越权校验）。
+- **数据模型补 `announcements` + `announcement_reads` 两张表**（ARCHITECTURE §6）。
+- **多端客户端形态**：系统总览从「三个调用方」扩为 Web 管理端 / uni-app 移动端 / 微信小程序 / 设备端四类（ARCHITECTURE §1、INTEGRATION §一）；新增客户端入口见 [wxapp/README.md](../wxapp/README.md)。
+- **ARCHITECTURE 新增 §11 CI**：GitHub Actions（Node 20.x/22.x 矩阵，管理端构建 + 移动端 H5 构建 + 后端依赖安装）。
+- **MQTT.md 补影子报文**：下行 `shadow_set` 事件与上行 `shadow_report` / `shadow_ack` 格式（§4.3 / §5.4，对齐 `services/thing-model.js`）。
+- **INTEGRATION 接口速查修正**：补公告 `/api/announcements` 与设备分组 `/api/device-groups` 两行；删除已下线的「页脚 `/api/system/footer`」条目（页脚已改为构建时注入，不走接口）。
+- **管理端功能概览补公告管理页** `/announcements`（根 README、ARCHITECTURE §3）。
+- 权限点数量统一说明：前端接入指南页 `ApiGuide.vue` 展示、后端 `PERMISSIONS`、本文档集三处口径一致为 20。
+
+---
+
+## 2026-11-11 新增微信小程序客户端 wxapp
+
+`wxapp/` 目录新增**原生**微信小程序（WXML/WXSS/JS + 4 个自定义组件，零运行时依赖），与 uni-app 移动端功能对齐，覆盖概览 / 设备 / 产品 / 告警 / 公告 / 固件 / OTA / 个人中心共 16 页。要点：
+
+- 复用同一套管理端 REST API 与 Bearer 鉴权；服务器地址运行时可切换（「我的 → 服务器设置」，经 `/api/health` 测活）。
+- 相对移动端的关键修正：403 不登出、密码字段 `old_password`/`new_password`、`switchTab` 参数走 `globalData.pendingFilter`、产品详情按 `?product=` 筛选、固件上传真实进度、按权限隐藏写操作等 10 项（见 wxapp/README「与移动端的行为差异」）。
+- 校验：`node wxapp/scripts/check.mjs` 静态校验 0 错误；`scripts/smoke-api.mjs` 全量 API 冒烟通过。
+- 正式版要求 HTTPS + 小程序后台 request/downloadFile 合法域名（当前后端为 HTTP，需 TLS 反代），详见 wxapp/README。
+
+接口契约无变化；文档入口见 [wxapp/README.md](../wxapp/README.md)。
+
+---
+
+## 2026-11-02 GitHub Actions CI
+
+新增 `.github/workflows/node.js.yml`：
+
+- 触发：push / PR 到 `main` + 手动（`workflow_dispatch`）；同分支新提交自动取消旧任务。
+- Node `20.x` / `22.x` 矩阵，单 job 依次执行：管理端 `npm ci && npm run build` → 移动端 `npm ci && npm run build:h5` → 后端 `npm ci`（无测试/构建步骤）。
+- `permissions: contents: read` 最小权限；setup-node 缓存同时挂三个 lockfile。
+
+---
+
 ## 2026-10-31 控制指令下行报文对齐 MQTT.md（BREAKING）
 
 控制指令下行报文由 `{ type, cmd_id, command, params, timestamp }` 改为：

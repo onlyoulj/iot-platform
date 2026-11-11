@@ -1,0 +1,96 @@
+<view class="dash page anim-page">
+  <!-- 用户问候 -->
+  <view class="hello card anim-rise">
+    <view class="hello-left">
+      <image wx:if="{{avatarUrl}}" class="hello-avatar" src="{{avatarUrl}}" mode="aspectFill" />
+      <view wx:else class="hello-avatar hello-avatar-txt">{{avatarChar}}</view>
+      <view class="hello-main">
+        <text class="hello-name">{{user.nickname || user.username || '用户'}}</text>
+        <text class="hello-sub">积分 {{user.points === undefined ? 10 : user.points}}</text>
+      </view>
+    </view>
+    <text class="server-badge {{serverOk ? 'ok' : ''}}">{{serverOk ? '在线' : '检查中'}}</text>
+  </view>
+
+  <!-- 未读公告滚动条 -->
+  <view wx:if="{{annUnread > 0}}" class="notice-bar anim-drop" hover-class="tap-hover" bindtap="goAnnouncements">
+    <text class="notice-ico">📢</text>
+    <view class="notice-track">
+      <view class="notice-scroll">
+        <text class="notice-item" wx:for="{{marqueeList}}" wx:key="key">{{item.title}}</text>
+      </view>
+    </view>
+    <text class="notice-count">{{annUnread > 99 ? '99+' : annUnread}} 条未读</text>
+  </view>
+
+  <view wx:if="{{noPerm}}" class="card anim-rise">
+    <empty-state text="当前账号没有仪表盘查看权限" />
+  </view>
+
+  <block wx:else>
+    <!-- 统计卡 -->
+    <view class="stat-grid">
+      <view wx:if="{{canDevice}}" class="stat anim-rise" style="animation-delay: 20ms" hover-class="tap-hover" bindtap="goDevices">
+        <text class="stat-num" style="color:#2b6de8">{{deviceCount === null ? '-' : deviceCount}}</text>
+        <text class="stat-label">设备总数</text>
+        <text class="stat-go">›</text>
+      </view>
+      <view wx:if="{{canDevice}}" class="stat anim-rise" style="animation-delay: 70ms" hover-class="tap-hover" bindtap="goOnline">
+        <text class="stat-num" style="color:#22b07d">{{onlineCount === null ? '-' : onlineCount}}</text>
+        <text class="stat-label">在线设备</text>
+        <text class="stat-go">›</text>
+      </view>
+      <view wx:if="{{canFirmware}}" class="stat anim-rise" style="animation-delay: 120ms" hover-class="tap-hover" bindtap="goFirmware">
+        <text class="stat-num" style="color:#8a63f4">{{firmwareCount === null ? '-' : firmwareCount}}</text>
+        <text class="stat-label">固件数</text>
+        <text class="stat-go">›</text>
+      </view>
+      <view wx:if="{{canAlert}}" class="stat anim-rise" style="animation-delay: 170ms" hover-class="tap-hover" bindtap="goAlerts">
+        <text class="stat-num" style="color:#f0654f">{{todayAlerts === null ? '-' : todayAlerts}}</text>
+        <text class="stat-label">今日告警</text>
+        <text class="stat-go">›</text>
+      </view>
+    </view>
+
+    <!-- 在线趋势 -->
+    <view class="card anim-rise" style="animation-delay: 140ms">
+      <view class="card-head">
+        <text class="card-title">设备在线趋势</text>
+        <view class="range-tabs">
+          <text class="range-tab {{days === 7 ? 'active' : ''}}" data-days="7" bindtap="switchDays">近7天</text>
+          <text class="range-tab {{days === 30 ? 'active' : ''}}" data-days="30" bindtap="switchDays">近30天</text>
+        </view>
+      </view>
+      <bar-chart
+        wx:if="{{trendBars.length}}"
+        bars="{{trendBars}}"
+        variant="primary"
+        bubble="{{bubble}}"
+        bind:bartap="onTrendTap"
+      />
+      <empty-state wx:elif="{{loading}}" loading="{{true}}" />
+      <empty-state wx:else text="暂无趋势数据" />
+    </view>
+
+    <!-- 快捷操作 -->
+    <view class="card quick anim-rise" style="animation-delay: 200ms" wx:if="{{quickList.length}}">
+      <text class="card-title">快捷操作</text>
+      <view class="quick-grid">
+        <view
+          class="quick-item"
+          wx:for="{{quickList}}"
+          wx:key="key"
+          hover-class="tap-hover"
+          bindtap="onQuickTap"
+          data-path="{{item.path}}"
+        >
+          <view class="q-icon-wrap">
+            <text class="q-emoji {{item.key === 'announcement' && annUnread > 0 ? 'shake' : ''}}">{{item.icon}}</text>
+            <text wx:if="{{item.key === 'announcement' && annUnread > 0}}" class="q-badge anim-badge">{{annUnread > 99 ? '99+' : annUnread}}</text>
+          </view>
+          <text class="q-label">{{item.label}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+</view>

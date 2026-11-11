@@ -1,0 +1,151 @@
+.alerts-page {
+  padding-top: 4rpx;
+}
+
+.stats {
+  display: flex;
+  padding: 24rpx 12rpx;
+}
+
+.stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-num {
+  font-size: 38rpx;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #30343d;
+}
+
+.stat-num.unhandled {
+  color: #f0654f;
+}
+
+.stat-num.critical {
+  color: #f2711c;
+}
+
+.stat-num.handled {
+  color: #22b07d;
+}
+
+.stat-num.total {
+  color: #2b6de8;
+}
+
+.stat-label {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #8a8f99;
+}
+
+.status-tabs {
+  display: flex;
+  padding: 8rpx 28rpx 14rpx;
+}
+
+.status-tab {
+  margin-right: 34rpx;
+  padding: 8rpx 0;
+  font-size: 27rpx;
+  color: #8a8f99;
+  position: relative;
+}
+
+.status-tab.active {
+  color: #2b6de8;
+  font-weight: 600;
+}
+
+.status-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 30rpx;
+  height: 5rpx;
+  border-radius: 3rpx;
+  background: #2b6de8;
+  transform: translateX(-50%);
+}
+
+.alert-card {
+  padding: 24rpx 28rpx;
+}
+
+.alert-top {
+  display: flex;
+  align-items: center;
+}
+
+.alert-time {
+  flex: 1;
+  margin-left: 12rpx;
+  font-size: 21rpx;
+  color: #b3b8c2;
+}
+
+.alert-status {
+  font-size: 20rpx;
+  padding: 3rpx 12rpx;
+  border-radius: 999rpx;
+  background: #f3f4f7;
+  color: #8a8f99;
+}
+
+.alert-status.danger {
+  background: #fdeeec;
+  color: #f0654f;
+}
+
+.alert-status.warning {
+  background: #fff6e5;
+  color: #d99a00;
+}
+
+.alert-status.success {
+  background: #e8f8f1;
+  color: #22b07d;
+}
+
+.alert-content {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 27rpx;
+  color: #30343d;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.alert-foot {
+  display: flex;
+  align-items: center;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #f0f1f4;
+}
+
+.alert-device {
+  font-size: 21rpx;
+  color: #5a6070;
+  margin-right: 14rpx;
+  flex: 0 0 auto;
+}
+
+.alert-product {
+  font-size: 20rpx;
+  color: #8a8f99;
+  flex: 1;
+  min-width: 0;
+}
+
+.load-more {
+  text-align: center;
+  padding: 20rpx 0 30rpx;
+  font-size: 22rpx;
+  color: #b3b8c2;
+}

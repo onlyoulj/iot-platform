@@ -1,0 +1,107 @@
+.ann-page {
+  padding-top: 4rpx;
+}
+
+.ann-head {
+  display: flex;
+  align-items: center;
+  padding: 26rpx 28rpx;
+}
+
+.ann-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ann-num {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #2b6de8;
+  font-variant-numeric: tabular-nums;
+}
+
+.ann-num.unread {
+  color: #f0654f;
+}
+
+.ann-label {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #8a8f99;
+}
+
+.mark-all {
+  flex: 0 0 auto;
+  margin-left: 12rpx;
+}
+
+.ann-card {
+  padding: 24rpx 28rpx;
+}
+
+.ann-top {
+  display: flex;
+  align-items: center;
+}
+
+.ann-time {
+  flex: 1;
+  margin-left: 12rpx;
+  font-size: 21rpx;
+  color: #b3b8c2;
+}
+
+.unread-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: #f0654f;
+}
+
+.ann-title {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 29rpx;
+  font-weight: 600;
+  color: #30343d;
+}
+
+.ann-content {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #8a8f99;
+  line-height: 1.6;
+}
+
+.ann-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #f0f1f4;
+}
+
+.ann-publisher {
+  font-size: 21rpx;
+  color: #8a8f99;
+}
+
+.ann-read {
+  font-size: 21rpx;
+  color: #22b07d;
+}
+
+.ann-read.warn {
+  color: #d99a00;
+}
+
+.load-more {
+  text-align: center;
+  padding: 20rpx 0 30rpx;
+  font-size: 22rpx;
+  color: #b3b8c2;
+}

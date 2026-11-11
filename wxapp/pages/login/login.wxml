@@ -1,0 +1,65 @@
+<view class="login-page anim-page">
+  <view class="status-bar" style="height: {{statusBarHeight}}px" />
+  <view class="hero anim-drop">
+    <text class="hero-title">IoT 设备管理</text>
+    <text class="hero-sub">微信小程序 · 随时掌握设备动态</text>
+  </view>
+
+  <view class="panel anim-rise">
+    <view class="tabs">
+      <text class="tab {{mode === 'login' ? 'active' : ''}}" data-mode="login" bindtap="switchMode">登录</text>
+      <text class="tab {{mode === 'register' ? 'active' : ''}}" data-mode="register" bindtap="switchMode">注册</text>
+    </view>
+
+    <view class="field">
+      <text class="label">用户名</text>
+      <input
+        class="input"
+        value="{{form.username}}"
+        data-field="username"
+        bindinput="onInput"
+        placeholder="请输入用户名"
+        placeholder-class="ph"
+        maxlength="32"
+      />
+    </view>
+
+    <view class="field">
+      <text class="label">密码</text>
+      <input
+        class="input"
+        value="{{form.password}}"
+        data-field="password"
+        bindinput="onInput"
+        password="{{true}}"
+        placeholder="请输入密码"
+        placeholder-class="ph"
+        maxlength="64"
+      />
+    </view>
+
+    <view class="field" wx:if="{{mode === 'register'}}">
+      <text class="label">昵称（选填）</text>
+      <input
+        class="input"
+        value="{{form.nickname}}"
+        data-field="nickname"
+        bindinput="onInput"
+        placeholder="请输入昵称"
+        placeholder-class="ph"
+        maxlength="32"
+      />
+    </view>
+
+    <button class="btn btn-primary submit" loading="{{loading}}" disabled="{{loading}}" bindtap="submit">
+      {{loading ? '请稍候…' : (mode === 'login' ? '登 录' : '注 册')}}
+    </button>
+
+    <view class="server-row" hover-class="tap-hover" bindtap="goServer">
+      <text class="server-label ellipsis">服务器：{{serverLabel}}</text>
+      <text class="server-change">切换 ›</text>
+    </view>
+  </view>
+
+  <text class="tip">请使用平台账号登录，账号由管理员在管理端创建</text>
+</view>

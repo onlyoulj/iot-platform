@@ -1,0 +1,60 @@
+<view class="page anim-page">
+  <view class="user-card anim-drop">
+    <view class="avatar-wrap" hover-class="tap-sm-hover" bindtap="changeAvatar">
+      <image wx:if="{{avatarUrl}}" class="avatar" src="{{avatarUrl}}" mode="aspectFill" />
+      <view wx:else class="avatar avatar-txt">{{avatarChar}}</view>
+      <text class="avatar-edit">换头像</text>
+    </view>
+    <view class="user-info">
+      <text class="user-name">{{user.nickname || user.username || '用户'}}</text>
+      <text class="user-sub">{{user.group_name || user.email || '—'}}</text>
+      <view class="user-tags">
+        <text class="badge">积分 {{user.points === undefined ? 10 : user.points}}</text>
+        <text class="badge ghost">{{user.group_code || 'member'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card menu-card anim-rise">
+    <view class="menu-item" hover-class="menu-hover" bindtap="goServer">
+      <text class="menu-ico">🖥️</text>
+      <view class="menu-main">
+        <text class="menu-label">服务器设置</text>
+        <text class="menu-sub ellipsis">{{serverLabel}}</text>
+      </view>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="menu-item" hover-class="menu-hover" bindtap="goPassword">
+      <text class="menu-ico">🔑</text>
+      <view class="menu-main">
+        <text class="menu-label">修改密码</text>
+        <text class="menu-sub">定期更换密码更安全</text>
+      </view>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="menu-item" hover-class="menu-hover" bindtap="goAnnouncements" wx:if="{{canAnnouncement}}">
+      <text class="menu-ico">📢</text>
+      <view class="menu-main">
+        <text class="menu-label">系统公告</text>
+        <text class="menu-sub">查看平台通知与维护信息</text>
+      </view>
+      <text class="menu-arrow">›</text>
+    </view>
+
+    <view class="menu-item danger-item" hover-class="menu-hover" bindtap="logout">
+      <text class="menu-ico">⏻</text>
+      <view class="menu-main">
+        <text class="menu-label">退出登录</text>
+        <text class="menu-sub">退出后需重新输入账号密码</text>
+      </view>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="meta">
+    <text>IoT 移动端 v1.0.0 · 微信小程序</text>
+    <text wx:if="{{user.last_login}}">上次登录 {{lastLogin}}</text>
+  </view>
+</view>

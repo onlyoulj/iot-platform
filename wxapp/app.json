@@ -1,0 +1,74 @@
+{
+  "pages": [
+    "pages/dashboard/dashboard",
+    "pages/login/login",
+    "pages/devices/devices",
+    "pages/devices/detail",
+    "pages/product/product",
+    "pages/product/detail",
+    "pages/alerts/alerts",
+    "pages/alerts/detail",
+    "pages/announcements/announcements",
+    "pages/announcements/detail",
+    "pages/firmware/firmware",
+    "pages/ota/ota",
+    "pages/ota/detail",
+    "pages/profile/profile",
+    "pages/profile/server",
+    "pages/profile/password"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#2b6de8",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "IoT",
+    "backgroundColor": "#f5f6fa",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8a8f99",
+    "selectedColor": "#2b6de8",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/dashboard/dashboard",
+        "text": "概览",
+        "iconPath": "static/tab/home.png",
+        "selectedIconPath": "static/tab/home-on.png"
+      },
+      {
+        "pagePath": "pages/devices/devices",
+        "text": "设备",
+        "iconPath": "static/tab/device.png",
+        "selectedIconPath": "static/tab/device-on.png"
+      },
+      {
+        "pagePath": "pages/product/product",
+        "text": "产品",
+        "iconPath": "static/tab/cube.png",
+        "selectedIconPath": "static/tab/cube-on.png"
+      },
+      {
+        "pagePath": "pages/alerts/alerts",
+        "text": "告警",
+        "iconPath": "static/tab/alert.png",
+        "selectedIconPath": "static/tab/alert-on.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "static/tab/user.png",
+        "selectedIconPath": "static/tab/user-on.png"
+      }
+    ]
+  },
+  "usingComponents": {
+    "bar-chart": "/components/bar-chart/index",
+    "bottom-sheet": "/components/bottom-sheet/index",
+    "empty-state": "/components/empty-state/index",
+    "status-pill": "/components/status-pill/index"
+  },
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

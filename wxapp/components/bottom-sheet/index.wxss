@@ -1,0 +1,81 @@
+.mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1001;
+  background: #ffffff;
+  border-radius: 28rpx 28rpx 0 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+}
+
+.sheet-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 32rpx 12rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #30343d;
+}
+
+.sheet-close {
+  font-size: 30rpx;
+  color: #8a8f99;
+  padding: 8rpx 4rpx 8rpx 24rpx;
+}
+
+.sheet-body {
+  flex: 1;
+  min-height: 0;
+  padding: 8rpx 32rpx 4rpx;
+}
+
+.sheet-foot {
+  flex: 0 0 auto;
+  padding: 20rpx 32rpx calc(24rpx + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+}
+
+.sheet-foot .btn {
+  flex: 1;
+}
+
+.sheet-foot .btn + .btn {
+  margin-left: 20rpx;
+}
+
+@keyframes anim-mask-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes anim-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.anim-mask {
+  animation: anim-mask-in 200ms ease-out both;
+}
+
+.anim-sheet {
+  animation: anim-sheet-up 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}

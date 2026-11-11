@@ -1,0 +1,48 @@
+<view class="page anim-page">
+  <view class="card current anim-rise">
+    <text class="sec-title">当前后端</text>
+    <text class="current-url mono">{{current}}</text>
+    <text class="current-label">显示名：{{serverLabel}}</text>
+  </view>
+
+  <view class="card anim-rise" style="animation-delay: 50ms">
+    <text class="sec-title">选择服务器</text>
+    <view
+      class="server-item {{item.url === selectedUrl ? 'active' : ''}}"
+      wx:for="{{presets}}"
+      wx:key="url"
+      data-url="{{item.url}}"
+      hover-class="tap-hover"
+      bindtap="pickPreset"
+    >
+      <view class="server-main">
+        <text class="server-name">{{item.label}}</text>
+        <text class="server-url mono">{{item.url}}</text>
+      </view>
+      <text class="radio">{{item.url === selectedUrl ? '●' : '○'}}</text>
+    </view>
+
+    <view class="custom-box">
+      <text class="label">自定义地址（含 /api 前缀）</text>
+      <input
+        class="input"
+        value="{{customUrl}}"
+        bindinput="onCustomInput"
+        placeholder="https://iot.example.com/api"
+        placeholder-class="ph"
+      />
+      <text class="hint">未填写 /api 时会自动补全；保存后立即测试连通性。</text>
+    </view>
+  </view>
+
+  <view class="card notice-card anim-rise" style="animation-delay: 100ms">
+    <text class="sec-title">微信小程序网络限制</text>
+    <text class="notice-line">· 开发/体验版：开发者工具需勾选「不校验合法域名」，真机调试需用电脑局域网 IP。</text>
+    <text class="notice-line">· 正式版：wx.request 只允许 HTTPS，且域名必须在小程序后台「开发管理 → 服务器域名」配置为 request 合法域名。</text>
+    <text class="notice-line">· 当前后端默认 HTTP，上线前需用 Nginx/Caddy 终止 TLS 并配置域名。</text>
+  </view>
+
+  <view class="footer safe-bottom">
+    <button class="btn btn-primary" loading="{{testing}}" disabled="{{testing}}" bindtap="apply">保存并测试</button>
+  </view>
+</view>

@@ -1,0 +1,127 @@
+<view class="page devices anim-page">
+  <!-- 搜索与筛选 -->
+  <view class="filter-bar">
+    <view class="search-row">
+      <input
+        class="search"
+        value="{{search}}"
+        placeholder="搜索设备名称"
+        placeholder-class="ph"
+        confirm-type="search"
+        bindinput="onSearchInput"
+        bindconfirm="reload"
+      />
+      <view class="group-btn {{showGroups ? 'active' : ''}}" hover-class="tap-hover" bindtap="toggleGroups">
+        <text class="ellipsis">{{currentGroupName || '分组'}} ▾</text>
+      </view>
+    </view>
+    <view class="status-tabs">
+      <text
+        class="status-tab {{status === item.value ? 'active' : ''}}"
+        wx:key="label"
+        data-value="{{item.value}}"
+        bindtap="switchStatus"
+      >{{item.label}}</text>
+    </view>
+  </view>
+
+  <!-- 分组下拉 -->
+  <view wx:if="{{showGroups}}" class="group-panel anim-panel">
+    <view class="gp-item {{groupId === '' ? 'active' : ''}}" hover-class="tap-hover" data-gid="" bindtap="chooseGroup">
+      <text>全部设备</text>
+      <text class="gp-count">{{groupTotalCount}}</text>
+    </view>
+    <view class="gp-item {{groupId === '0' ? 'active' : ''}}" hover-class="tap-hover" data-gid="0" bindtap="chooseGroup">
+      <text>未分组</text>
+    </view>
+    <view
+      class="gp-item {{groupId === item.idStr ? 'active' : ''}}"
+      wx:for="{{flatGroups}}"
+      wx:key="id"
+      data-gid="{{item.id}}"
+      hover-class="tap-hover"
+      bindtap="chooseGroup"
+    >
+      <text style="padding-left: {{item.depth * 24}}rpx">{{item.name}}</text>
+      <text class="gp-count" wx:if="{{item.device_count}}">{{item.device_count}}</text>
+    </view>
+    <view wx:if="{{!flatGroups.length}}" class="gp-empty">暂无分组</view>
+  </view>
+  <view wx:if="{{showGroups}}" class="group-mask anim-mask" bindtap="closeGroups" />
+
+  <!-- 列表 -->
+  <view class="list">
+    <view
+      class="card dev-card anim-rise"
+      wx:for="{{list}}"
+      wx:key="id"
+      style="animation-delay: {{item.animDelay}}ms"
+      hover-class="tap-hover"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="dev-top">
+        <text class="dev-name ellipsis">{{item.name || item.device_name}}</text>
+        <view class="dev-actions" wx:if="{{canEdit || canDelete}}">
+          <text wx:if="{{canEdit}}" class="act-btn edit" data-id="{{item.id}}" catchtap="openEdit">编辑</text>
+          <text wx:if="{{canDelete}}" class="act-btn del" data-id="{{item.id}}" catchtap="confirmDelete">删除</text>
+        </view>
+      </view>
+      <view class="dev-info">
+        <text class="dev-sn">SN：{{item.device_name}}</text>
+        <status-pill text="{{deviceStatusText[item.status] || item.status}}" tone="{{deviceTone[item.status] || 'muted'}}" />
+      </view>
+      <view class="dev-meta">
+        <text class="meta-group">{{item.group_name || '未分组'}}</text>
+        <text wx:if="{{item.firmware_version}}" class="meta-fw">固件 {{item.firmware_version}}</text>
+        <text wx:if="{{item.product_display_name || item.product_name}}" class="meta-product ellipsis">{{item.product_display_name || item.product_name}}</text>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{!list.length && !loading}}" text="{{noPerm ? '无设备查看权限' : '暂无设备'}}" />
+    <empty-state wx:if="{{!list.length && loading}}" loading="{{true}}" />
+    <view wx:if="{{list.length}}" class="load-more">
+      <text>{{hasMore ? '上拉加载更多' : '没有更多了'}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{canEdit}}" class="fab anim-pop" hover-class="tap-sm-hover" bindtap="openCreate">+</view>
+
+  <!-- 新增/编辑表单 -->
+  <bottom-sheet visible="{{formVisible}}" title="{{editing ? '编辑设备' : '新增设备'}}" bind:close="closeForm">
+    <view class="field">
+      <text class="label">设备名称 <text class="req">*</text></text>
+      <input class="input" value="{{form.name}}" data-field="name" bindinput="onInput" placeholder="如：网关-华东-A003" placeholder-class="ph" />
+    </view>
+    <view class="field">
+      <text class="label">DeviceName(SN) <text class="req">*</text></text>
+      <input class="input" value="{{form.device_name}}" data-field="device_name" bindinput="onInput" placeholder="如：GW-10003" placeholder-class="ph" disabled="{{editing}}" />
+      <text wx:if="{{editing}}" class="hint">SN 创建后不可修改</text>
+    </view>
+    <view class="field">
+      <text class="label">所属产品 <text class="req">*</text></text>
+      <picker range="{{products}}" range-key="name" bindchange="onPickProduct">
+        <view class="picker">{{form.product_name || '选择产品'}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">固件版本</text>
+      <input class="input" value="{{form.firmware_version}}" data-field="firmware_version" bindinput="onInput" placeholder="如 v1.0.0（选填）" placeholder-class="ph" />
+    </view>
+    <view class="field">
+      <text class="label">部署位置</text>
+      <input class="input" value="{{form.location}}" data-field="location" bindinput="onInput" placeholder="如：上海·浦东（选填）" placeholder-class="ph" />
+    </view>
+    <view class="field">
+      <text class="label">设备分组</text>
+      <picker range="{{pickerGroups}}" range-key="label" bindchange="onPickGroup">
+        <view class="picker">{{selectedGroupName || '未分组'}}</view>
+      </picker>
+    </view>
+
+    <view slot="footer" class="sheet-buttons">
+      <button class="btn btn-ghost" bindtap="closeForm">取消</button>
+      <button class="btn btn-primary" loading="{{saving}}" disabled="{{saving}}" bindtap="saveDevice">{{saving ? '保存中…' : '保存'}}</button>
+    </view>
+  </bottom-sheet>
+</view>

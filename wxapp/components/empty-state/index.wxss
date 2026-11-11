@@ -1,0 +1,27 @@
+.empty-state {
+  padding: 80rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-text {
+  color: #b3b8c2;
+  font-size: 26rpx;
+}
+
+.spinner {
+  width: 34rpx;
+  height: 34rpx;
+  margin-bottom: 18rpx;
+  border-radius: 50%;
+  border: 4rpx solid #e8eaef;
+  border-top-color: #2b6de8;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

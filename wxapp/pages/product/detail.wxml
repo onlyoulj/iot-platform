@@ -1,0 +1,135 @@
+<view class="page product-detail anim-page">
+  <empty-state wx:if="{{loading}}" loading="{{true}}" />
+  <empty-state wx:elif="{{notFound}}" text="产品不存在或已被删除" />
+
+  <block wx:elif="{{product}}">
+    <view class="hero anim-drop">
+      <view class="hero-head">
+        <view class="p-avatar" style="background: {{product.color || '#2b6de8'}}">{{initial}}</view>
+        <view class="hero-main">
+          <text class="p-name ellipsis">{{product.name}}</text>
+          <text class="p-key mono">Key：{{product.key || '--'}}</text>
+        </view>
+      </view>
+      <view class="hero-stats">
+        <view class="hs-item">
+          <text class="hs-num">{{product.device_count || 0}}</text>
+          <text class="hs-label">设备数</text>
+        </view>
+        <view class="hs-item" hover-class="tap-sm-hover" bindtap="goFirmware">
+          <text class="hs-num purple">{{product.firmware_count || 0}} ›</text>
+          <text class="hs-label">固件数</text>
+        </view>
+        <view class="hs-item">
+          <text class="hs-num">{{product.online_rate === undefined || product.online_rate === null ? '--' : product.online_rate + '%'}}</text>
+          <text class="hs-label">在线率</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card anim-rise" style="animation-delay: 60ms">
+      <text class="sec-title">产品信息</text>
+      <view class="kv">
+        <text class="k">节点类型</text>
+        <text class="v">{{product.node_type || '--'}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">联网方式</text>
+        <text class="v">{{product.net_type || '--'}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">数据格式</text>
+        <text class="v">{{product.data_format || '--'}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">创建时间</text>
+        <text class="v">{{createdText}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">描述</text>
+        <text class="v">{{product.desc || '--'}}</text>
+      </view>
+    </view>
+
+    <view class="card anim-rise" style="animation-delay: 100ms">
+      <view class="card-head">
+        <text class="sec-title">产品设备</text>
+        <text class="card-more">{{devices.length}} 台</text>
+      </view>
+      <view wx:if="{{devices.length}}" class="dev-list">
+        <view
+          class="dev-row"
+          wx:for="{{devices}}"
+          wx:key="id"
+          hover-class="tap-hover"
+          data-id="{{item.id}}"
+          bindtap="goDevice"
+        >
+          <view class="dot {{item.tone}}" />
+          <view class="dev-main">
+            <text class="dev-name ellipsis">{{item.name || item.device_name}}</text>
+            <text class="dev-sn">{{item.device_name}}</text>
+          </view>
+          <text class="dev-arrow">›</text>
+        </view>
+      </view>
+      <empty-state wx:else text="该产品下暂无设备" />
+    </view>
+
+    <view class="card anim-rise" style="animation-delay: 140ms">
+      <text class="sec-title">物模型属性</text>
+      <view wx:if="{{properties.length}}">
+        <view class="prop-row" wx:for="{{properties}}" wx:key="identifier">
+          <view class="prop-main">
+            <text class="prop-name">{{item.name}}</text>
+            <text class="prop-id mono">{{item.identifier}}</text>
+          </view>
+          <view class="prop-side">
+            <text class="chip primary">{{item.dataTypeText}}</text>
+            <text class="prop-access">{{item.accessText}}</text>
+          </view>
+        </view>
+      </view>
+      <empty-state wx:else text="暂未定义物模型属性" />
+    </view>
+
+    <view wx:if="{{canManage}}" class="footer-actions safe-bottom">
+      <button class="btn btn-ghost" bindtap="openEdit">编辑产品</button>
+      <button class="btn btn-danger" bindtap="handleDelete">删除产品</button>
+    </view>
+  </block>
+
+  <bottom-sheet visible="{{editVisible}}" title="编辑产品" bind:close="closeEdit">
+    <view class="field">
+      <text class="label">产品名称 <text class="req">*</text></text>
+      <input class="input" value="{{form.name}}" data-field="name" bindinput="onInput" placeholder="产品名称" placeholder-class="ph" />
+    </view>
+    <view class="field">
+      <text class="label">节点类型</text>
+      <picker range="{{nodeTypes}}" bindchange="onPickNode">
+        <view class="picker">{{form.node_type}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">联网方式</text>
+      <picker range="{{netTypes}}" bindchange="onPickNet">
+        <view class="picker">{{form.net_type}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">数据格式</text>
+      <picker range="{{dataFormats}}" bindchange="onPickFormat">
+        <view class="picker">{{form.data_format}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">产品描述</text>
+      <textarea class="textarea" value="{{form.desc}}" data-field="desc" bindinput="onInput" placeholder="选填" placeholder-class="ph" maxlength="-1" />
+    </view>
+
+    <view slot="footer" class="sheet-buttons">
+      <button class="btn btn-ghost" bindtap="closeEdit">取消</button>
+      <button class="btn btn-primary" loading="{{saving}}" disabled="{{saving}}" bindtap="saveEdit">{{saving ? '保存中…' : '保存'}}</button>
+    </view>
+  </bottom-sheet>
+</view>

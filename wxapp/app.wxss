@@ -1,0 +1,545 @@
+/* ==========================================================================
+   IoT 移动端设计系统（微信小程序版）
+   与 mobile/src/App.vue + styles/animations.css 保持同一套视觉语言
+   ========================================================================== */
+
+page {
+  --primary: #2b6de8;
+  --primary-light: #5a9cf8;
+  --primary-tint: #e8f0fe;
+  --primary-tint-2: #eef3fd;
+  --bg: #f5f6fa;
+  --card: #ffffff;
+  --text: #30343d;
+  --text-2: #5a6070;
+  --muted: #8a8f99;
+  --faint: #b3b8c2;
+  --success: #22b07d;
+  --success-soft: #e8f8f1;
+  --danger: #f0654f;
+  --danger-soft: #fdeeec;
+  --warning: #d99a00;
+  --warning-soft: #fff6e5;
+  --major: #f2711c;
+  --major-soft: #fff3e8;
+  --purple: #8a63f4;
+  --purple-soft: #f1ebfe;
+  --border: #f0f1f4;
+  --border-2: #e8eaef;
+  --radius: 20rpx;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  background-color: var(--bg);
+  color: var(--text);
+  font-size: 28rpx;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+view,
+text,
+button,
+input,
+textarea,
+scroll-view {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  border-radius: 0;
+}
+
+button::after {
+  border: none;
+}
+
+image {
+  display: block;
+}
+
+/* ------------------------------ 基础布局 ------------------------------ */
+
+.page {
+  min-height: 100vh;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 28rpx;
+  margin: 20rpx 24rpx;
+}
+
+.sec-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 18rpx;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+.between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.wrap {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.mono {
+  font-family: Menlo, Consolas, "Courier New", monospace;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.faint {
+  color: var(--faint);
+}
+
+.link {
+  color: var(--primary);
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.success {
+  color: var(--success);
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.divider {
+  height: 1rpx;
+  background: var(--border);
+  margin: 22rpx 0;
+}
+
+/* ------------------------------ 表单 ------------------------------ */
+
+.field {
+  margin-bottom: 26rpx;
+}
+
+.label {
+  display: block;
+  font-size: 25rpx;
+  color: var(--text-2);
+  margin-bottom: 12rpx;
+}
+
+.req {
+  color: var(--danger);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  background: #f5f6fa;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  color: var(--text);
+}
+
+.textarea {
+  height: 150rpx;
+  line-height: 1.5;
+}
+
+.input-focus {
+  background: #ffffff;
+  box-shadow: 0 0 0 2rpx rgba(43, 109, 232, 0.18);
+}
+
+.picker {
+  width: 100%;
+  background: #f5f6fa;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  color: var(--text);
+}
+
+.ph {
+  color: var(--faint);
+}
+
+.hint {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: var(--faint);
+}
+
+/* ------------------------------ 按钮 ------------------------------ */
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  padding: 0 36rpx;
+  border-radius: 44rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.btn-primary[disabled] {
+  opacity: 0.55;
+  color: #ffffff;
+}
+
+.btn-ghost {
+  background: var(--primary-tint);
+  color: var(--primary);
+}
+
+.btn-danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.btn-sm {
+  height: 56rpx;
+  padding: 0 24rpx;
+  border-radius: 28rpx;
+  font-size: 24rpx;
+}
+
+/* 底部弹层 footer 里的按钮组（slot 内容由页面持有，样式放全局） */
+.sheet-buttons {
+  display: flex;
+  width: 100%;
+}
+
+.sheet-buttons .btn {
+  flex: 1;
+}
+
+.sheet-buttons .btn + .btn {
+  margin-left: 20rpx;
+}
+
+/* ------------------------------ 标签 / 胶囊 ------------------------------ */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 21rpx;
+  line-height: 1.6;
+  background: var(--primary-tint-2);
+  color: var(--text-2);
+}
+
+.chip.primary {
+  background: var(--primary-tint);
+  color: var(--primary);
+}
+
+.chip.success {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.chip.danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.chip.warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.chip.purple {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+.chip.muted {
+  background: #f3f4f7;
+  color: var(--muted);
+}
+
+.dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.dot.success {
+  background: var(--success);
+}
+
+.dot.danger {
+  background: var(--danger);
+}
+
+.dot.warning {
+  background: var(--warning);
+}
+
+/* ------------------------------ 键值行 ------------------------------ */
+
+.kv {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 15rpx 0;
+  border-bottom: 1rpx solid var(--border);
+  font-size: 26rpx;
+}
+
+.kv:last-child {
+  border-bottom: none;
+}
+
+.kv .k {
+  flex: 0 0 200rpx;
+  color: var(--muted);
+}
+
+.kv .v {
+  flex: 1;
+  text-align: right;
+  color: var(--text);
+  word-break: break-all;
+}
+
+/* ------------------------------ 空态 ------------------------------ */
+
+.empty {
+  padding: 80rpx 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--faint);
+  font-size: 26rpx;
+}
+
+/* ------------------------------ FAB ------------------------------ */
+
+.fab {
+  position: fixed;
+  right: 36rpx;
+  bottom: calc(140rpx + env(safe-area-inset-bottom));
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 52rpx;
+  font-weight: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 24rpx rgba(43, 109, 232, 0.4);
+  z-index: 20;
+}
+
+.fab.no-tab {
+  bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+/* ------------------------------ 安全区 / 滚动 ------------------------------ */
+
+.safe-bottom {
+  padding-bottom: calc(24rpx + env(safe-area-inset-bottom));
+}
+
+.scroll-x {
+  white-space: nowrap;
+}
+
+/* ------------------------------ 动效 ------------------------------ */
+
+@keyframes anim-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes anim-rise-in {
+  from { opacity: 0; transform: translateY(26rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes anim-drop-in {
+  from { opacity: 0; transform: translateY(-26rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes anim-pop-in {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes anim-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes anim-mask-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes anim-panel-down {
+  from { opacity: 0; transform: translateY(-16rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes anim-bar-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes anim-badge-pop {
+  0% { transform: scale(0); }
+  70% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+
+@keyframes anim-stripes {
+  from { background-position: 0 0; }
+  to { background-position: 32rpx 0; }
+}
+
+@keyframes notice-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.anim-page {
+  animation: anim-fade-in 260ms var(--ease-out) both;
+}
+
+.anim-rise {
+  animation: anim-rise-in 380ms var(--ease-out) both;
+}
+
+.anim-drop {
+  animation: anim-drop-in 380ms var(--ease-out) both;
+}
+
+.anim-pop {
+  animation: anim-pop-in 300ms var(--ease-out) both;
+}
+
+.anim-panel {
+  animation: anim-panel-down 260ms var(--ease-out) both;
+}
+
+.anim-bar {
+  transform-origin: bottom center;
+  animation: anim-bar-grow 560ms var(--ease-out) backwards;
+}
+
+.anim-badge {
+  animation: anim-badge-pop 320ms var(--ease-out) both;
+}
+
+/* 点按反馈：小程序里 hover-class 比 :active 稳定 */
+.tap-hover {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+
+.tap-sm-hover {
+  transform: scale(0.94);
+  opacity: 0.9;
+}
+
+/* 未读公告跑马灯 */
+.notice-track {
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.notice-scroll {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: notice-marquee 14s linear infinite;
+}
+
+.notice-item {
+  padding-right: 64rpx;
+  font-size: 24rpx;
+  color: #7a5a00;
+}
+
+/* OTA 进行中条纹 */
+.stripes {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.28) 0,
+    rgba(255, 255, 255, 0.28) 8rpx,
+    transparent 8rpx,
+    transparent 16rpx
+  );
+  background-size: 32rpx 32rpx;
+  animation: anim-stripes 0.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-page,
+  .anim-rise,
+  .anim-drop,
+  .anim-pop,
+  .anim-panel,
+  .anim-bar,
+  .anim-badge,
+  .notice-scroll,
+  .stripes {
+    animation: none !important;
+  }
+  .tap-hover,
+  .tap-sm-hover {
+    transform: none !important;
+  }
+}

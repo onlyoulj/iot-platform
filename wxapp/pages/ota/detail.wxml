@@ -1,0 +1,123 @@
+<view class="page ota-detail anim-page">
+  <empty-state wx:if="{{loading}}" loading="{{true}}" />
+  <empty-state wx:elif="{{notFound}}" text="OTA 任务不存在或已删除" />
+
+  <block wx:elif="{{task}}">
+    <view class="card summary anim-drop">
+      <view class="summary-head">
+        <text class="task-name ellipsis">{{task.name}}</text>
+        <status-pill text="{{task.statusText}}" tone="{{task.statusTone}}" />
+      </view>
+      <view class="kv">
+        <text class="k">任务 ID</text>
+        <text class="v mono">{{task.id}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">产品</text>
+        <text class="v">{{task.product_name || '--'}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">目标固件</text>
+        <text class="v">v{{task.firmware_version}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">升级范围</text>
+        <text class="v">{{task.scope || '--'}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">执行策略</text>
+        <text class="v">{{task.strategyText}}</text>
+      </view>
+      <view wx:if="{{task.scheduled_at}}" class="kv">
+        <text class="k">计划时间</text>
+        <text class="v">{{task.scheduledText}}</text>
+      </view>
+      <view class="kv">
+        <text class="k">重试 / 超时</text>
+        <text class="v">{{task.retry}} 次 / {{task.timeout}} 秒</text>
+      </view>
+      <view class="kv">
+        <text class="k">创建时间</text>
+        <text class="v">{{task.createdText}}</text>
+      </view>
+    </view>
+
+    <view class="card anim-rise" style="animation-delay: 60ms">
+      <text class="sec-title">升级进度</text>
+      <view class="counts">
+        <view class="count">
+          <text class="count-num">{{task.total}}</text>
+          <text class="count-label">总数</text>
+        </view>
+        <view class="count">
+          <text class="count-num success">{{task.done}}</text>
+          <text class="count-label">成功</text>
+        </view>
+        <view class="count">
+          <text class="count-num danger">{{task.failed}}</text>
+          <text class="count-label">失败</text>
+        </view>
+        <view class="count">
+          <text class="count-num warning">{{task.running}}</text>
+          <text class="count-label">进行中</text>
+        </view>
+      </view>
+      <view class="progress-track">
+        <view class="progress-done {{task.status === 'running' ? 'stripes' : ''}}" style="width: {{task.donePct}}%" />
+        <view class="progress-failed" style="width: {{task.failedPct}}%" />
+      </view>
+      <view class="progress-foot">
+        <text>{{task.done}}/{{task.total}}</text>
+        <text class="progress-pct">{{task.progress}}% 完成</text>
+      </view>
+    </view>
+
+    <view wx:if="{{canManage && (canPause || canResume || canPush || canRetry || canCancel)}}" class="card anim-rise" style="animation-delay: 100ms">
+      <text class="sec-title">任务操作</text>
+      <view class="action-row">
+        <button wx:if="{{canPause}}" class="btn btn-ghost btn-sm" data-type="pause" bindtap="act">暂停</button>
+        <button wx:if="{{canResume}}" class="btn btn-ghost btn-sm" data-type="resume" bindtap="act">恢复</button>
+        <button wx:if="{{canPush}}" class="btn btn-ghost btn-sm" data-type="push" bindtap="act">重新推送</button>
+        <button wx:if="{{canRetry}}" class="btn btn-ghost btn-sm" data-type="retry" bindtap="act">重试失败</button>
+        <button wx:if="{{canCancel}}" class="btn btn-danger btn-sm" data-type="cancel" bindtap="act">取消任务</button>
+      </view>
+    </view>
+
+    <view wx:if="{{failDevices.length}}" class="card anim-rise" style="animation-delay: 120ms">
+      <text class="sec-title">失败设备（{{failDevices.length}}）</text>
+      <view class="fail-item" wx:for="{{failDevices}}" wx:key="key">
+        <view class="fail-top">
+          <text class="fail-device">{{item.device}}</text>
+          <text class="fail-time">{{item.time}}</text>
+        </view>
+        <text class="fail-reason">{{item.reason || '未知原因'}}</text>
+      </view>
+    </view>
+
+    <view class="card anim-rise" style="animation-delay: 140ms">
+      <view class="jobs-head">
+        <text class="sec-title">设备任务明细（{{jobs.length}}）</text>
+        <text class="refresh-link" bindtap="refresh">{{refreshing ? '刷新中…' : '刷新'}}</text>
+      </view>
+
+      <view wx:if="{{jobs.length}}">
+        <view class="job-item" wx:for="{{jobs}}" wx:key="id">
+          <view class="job-top">
+            <text class="job-device ellipsis">{{item.device_name}}</text>
+            <text class="job-status {{item.tone}}">{{item.statusText}}</text>
+          </view>
+          <view class="job-progress">
+            <view class="job-bar"><view class="job-bar-inner" style="width: {{item.progress}}%" /></view>
+            <text class="job-pct">{{item.progress}}%</text>
+          </view>
+          <text wx:if="{{item.error_msg}}" class="job-error">{{item.error_msg}}</text>
+          <view class="job-meta">
+            <text wx:if="{{item.pushedText}}">推送 {{item.pushedText}}</text>
+            <text wx:if="{{item.completedText}}">完成 {{item.completedText}}</text>
+          </view>
+        </view>
+      </view>
+      <empty-state wx:else text="暂无设备任务" />
+    </view>
+  </block>
+</view>

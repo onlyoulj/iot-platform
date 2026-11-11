@@ -59,8 +59,8 @@
 ## ESP32 设备端（2026-10-14）
 - `esp32/components/app_mqtt/`：ESP-IDF v5 组件，对接上述主题与信封约定；按 type 注册下行分发回调，esp_timer 周期心跳，设备信息/升级状态上报，分片重组；TLS 8883 需内嵌 EMQX CA（README 说明），明文 1883 可快速联调。配套 Skill：esp32-mqtt（用户级）。
 
-## 设备远程控制（2026-10-15，2026-10-31 报文升级）
-- 下行指令信封（对齐 MQTT.md §4.2）`{type:'control', timestamp, data:{action, ...params}}` → device/{id}/downlink；参数对象展开到 data 同级，`cmd_id` 不下发（仅服务端日志）。回执 `{type:'control_ack', data:{cmd_id?, code, message, result}}` → device/{id}/uplink；不带 cmd_id 时按 topic 设备匹配最早未终态指令，旧固件回传 cmd_id 仍兼容。services/device-control.js 的 registerControlAck() 更新 device_control_logs（status: sent→delivered→success/failed，60s 未回执 sweep 成 timeout）。
+## 设备远程控制（2026-10-15，2026-10-31 报文升级，2026-11-12 恢复下发 cmd_id）
+- 下行指令信封（对齐 MQTT.md §4.2）`{type:'control', timestamp, data:{cmd_id, action, ...params}}` → device/{id}/downlink；参数对象展开到 data 同级。**cmd_id 恢复下发**（2026-10-31 曾移除）：`cmd-{设备ID}-{yyyyMMddHHmmss}-{4位随机}`（genCmdId(deviceId)），与 action 同为保留字段、参数同名键被覆盖，预设与自定义动作统一携带。回执 `{type:'control_ack', data:{cmd_id?, code, message, result}}` → device/{id}/uplink；建议设备原样回传 cmd_id 精确关联，不带 cmd_id 时按 topic 设备匹配最早未终态指令（⚠️ 存在积压未终态指令时会匹配到更早那条）。registerControlAck() 更新 device_control_logs（status: sent→delivered→success/failed，60s 未回执 sweep 成 timeout）。三端（Web/移动端/小程序）远程控制面板均展示最近指令 ID 与送达状态，历史列表含指令 ID。
 - 路由 `POST /:id/command`（device:edit，body `{action, params}`，兼容旧 `command`）/ `GET /:id/commands`（device:view，返回 `action`）；`device_control_logs.command` 启动时幂等迁移为 `action`。前端详情抽屉「远程控制」面板（动作模板+JSON 参数+历史+回执轮询），自定义动作单独填动作名；两端预设 7 个动作（重启/同步时间/查询状态/开关/设置上报间隔/恢复出厂/自定义），请求同时带 `action`+`command` 兼容未升级的旧后端。控制与 OTA 共用 downlink 通道，type 区分。
 - ⚠️ 管理端 `.env.development` 的 `VITE_PROXY_TARGET` 指向 NAS `192.168.0.127:3000`；NAS 后端未重启时仍是旧代码（只认 `command`），表现为下发报「指令不能为空」。本机验证须 `VITE_PROXY_TARGET=http://127.0.0.1:3000 npm run dev`，或部署并重启 NAS 后端。
 
@@ -110,3 +110,12 @@
 - MQTT 监控「最近行为」、API 统计「最近调用 / 慢请求 Top 10」均支持行点击或行末「查看」打开 `el-drawer`，展示完整字段 + 原始记录 JSON；纯前端改动，接口/表结构不变。
 - NAS 部署目录可直接走 SMB：`//192.168.0.127/www/iot-plantform/back/server`（后端源码）、`//192.168.0.127/www/iot-plantform/dist`（管理端产物）；前端静态更新后浏览器需 Ctrl+F5。后端改代码后仍需重启 NAS 上的 Node 进程（无 SSH key，SMB 只能改文件）。
 - ⚠️ 本机 Vite dev 可能因根目录 `server.zip` 被占用报 `EBUSY: watch`；验证构建产物用 `vite preview` 更稳。
+
+## 微信小程序 wxapp（2026-11-11）
+- `wxapp/` 新建**原生**微信小程序（WXML/WXSS/JS + 4 个自定义组件，零运行时依赖），功能与 mobile 16 页对齐；页面与权限矩阵见 `wxapp/README.md`。
+- 基础设施：`config/index.js` 运行时服务器配置（开发默认 `http://127.0.0.1:3000/api`，局域网 `192.168.0.127` 预置，release 占位 HTTPS）；`utils/request.js` 统一 envelope/Bearer/401 登出/403 仅提示；`utils/api.js` 全量端点；`utils/auth.js` 权限；`utils/motion.js` 数字滚动/柱状采样；`utils/nav.js` tab 跳转 + `pendingFilter`。
+- 关键修正（相对 mobile）：① 403 不登出；② 密码字段 `old_password/new_password`；③ `switchTab` 参数走 `globalData.pendingFilter`；④ 产品详情设备列表按 `product` 名称筛选；⑤ 设备详情开启下拉刷新；⑥ 固件上传 `wx.chooseMessageFile` + 真实进度；⑦ 按权限隐藏写操作；⑧ 告警详情优先用列表缓存（无 `GET /alerts/:id`）。
+- 官方校验：`node wxapp/scripts/check.mjs`（16 页/28 JS/20 WXML，0 错误 0 警告，包体约 231KB）；微信开发者工具自带 `wcc.exe`/`wcsc.exe` 全量编译 WXML/WXSS 均 0 失败（路径 `D:\Program Files (x86)\Tencent\微信web开发者工具\code\package.nw\node_modules\wcc-exec\`）。
+- API 冒烟：`node wxapp/scripts/smoke-api.mjs` 通过（登录/概览/设备详情/指标/指令/影子/时间轴/产品/固件/OTA/告警/公告；viewer 403 后 `/auth/me` 仍 200）。后端用 `node scripts/start.mjs --backend-only` 启，`node scripts/stop.mjs` 停。
+- ⚠️ 本机 Git Bash 自带 `USERNAME=ninesugar`，会覆盖脚本默认账号；冒烟脚本用 `SMOKE_USER`/`SMOKE_PASS` 避免冲突。微信开发者工具 CLI `islogin` 返回 `{"login":false}`，preview/upload 需 GUI 登录。
+- 正式版限制：必须有 HTTPS + 小程序后台 request/downloadFile 合法域名；当前后端仅 HTTP，需 Nginx/Caddy 终止 TLS。固件上传依赖微信会话文件。详见 `wxapp/README.md` 与 memory/2026-11-11.md。

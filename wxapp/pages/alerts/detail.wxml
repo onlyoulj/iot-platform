@@ -1,0 +1,72 @@
+<view class="page alert-detail anim-page">
+  <empty-state wx:if="{{loading}}" loading="{{true}}" />
+  <block wx:elif="{{notFound}}">
+    <empty-state text="告警不存在或已被删除" />
+    <view class="back-wrap">
+      <button class="btn btn-ghost" bindtap="goBack">返回</button>
+    </view>
+  </block>
+
+  <block wx:elif="{{alert}}">
+    <view class="doc anim-rise">
+      <text class="doc-title">{{alert.device_name || '设备告警'}}</text>
+      <text class="doc-sub">{{alert.product_name || '未知产品'}} · {{alert.time}}</text>
+
+      <view class="doc-rule" />
+
+      <view class="doc-meta">
+        <text class="chip {{alert.levelTone}}">{{alert.levelText}}</text>
+        <text class="doc-status {{alert.statusTone}}">{{alert.statusText}}</text>
+        <text class="doc-date">{{dateCn}}</text>
+      </view>
+
+      <text class="doc-body">{{alert.content}}</text>
+
+      <view wx:if="{{alert.status === 'handled'}}" class="handled-box">
+        <text class="box-title">处理信息</text>
+        <text class="box-line">处理人：{{alert.handler || '管理员'}}</text>
+        <text class="box-line">处理状态：已处理</text>
+      </view>
+
+      <view class="suggest-box">
+        <text class="box-title">建议解决方案</text>
+        <text class="box-line">{{suggestion}}</text>
+      </view>
+
+      <view class="doc-kv">
+        <text class="k">告警级别</text>
+        <text class="v">{{alert.levelText}}</text>
+      </view>
+      <view class="doc-kv">
+        <text class="k">所属产品</text>
+        <text class="v">{{alert.product_name || '--'}}</text>
+      </view>
+      <view class="doc-kv" data-device="{{alert.device_name}}" bindtap="viewDevice">
+        <text class="k">关联设备</text>
+        <text class="v link">{{alert.device_name || '--'}} ›</text>
+      </view>
+      <view class="doc-kv">
+        <text class="k">处理状态</text>
+        <text class="v">{{alert.statusText}}</text>
+      </view>
+      <view class="doc-kv">
+        <text class="k">处理人</text>
+        <text class="v">{{alert.handler || '--'}}</text>
+      </view>
+      <view class="doc-kv">
+        <text class="k">发生时间</text>
+        <text class="v">{{alert.time}}</text>
+      </view>
+    </view>
+
+    <!-- 更多操作 -->
+    <view wx:if="{{showMenu}}" class="menu-mask" bindtap="toggleMenu" />
+    <view wx:if="{{showMenu}}" class="more-menu anim-pop">
+      <view wx:if="{{alert.status !== 'handled' && canHandle}}" class="menu-item" hover-class="tap-hover" bindtap="markHandled">标记处理</view>
+      <view class="menu-item" hover-class="tap-hover" bindtap="copyContent">复制内容</view>
+      <view class="menu-item" hover-class="tap-hover" bindtap="viewDevice">查看设备</view>
+      <view class="menu-item" hover-class="tap-hover" bindtap="toggleMenu">取消</view>
+    </view>
+    <view class="more-fab" hover-class="tap-sm-hover" bindtap="toggleMenu">⋯</view>
+  </block>
+</view>

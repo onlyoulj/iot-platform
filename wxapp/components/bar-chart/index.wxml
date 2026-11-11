@@ -1,0 +1,18 @@
+<view class="chart">
+  <view
+    class="bar-wrap"
+    wx:for="{{bars}}"
+    wx:key="key"
+    data-index="{{index}}"
+    bindtap="onTap"
+  >
+    <view class="bar-col">
+      <view
+        class="bar {{variant}} anim-bar"
+        style="height: {{item.height}}; animation-delay: {{item.delay}}ms"
+      />
+    </view>
+    <text class="bar-label" wx:if="{{showLabels && item.label}}">{{item.label}}</text>
+  </view>
+  <text class="bubble anim-pop" wx:if="{{bubble}}">{{bubble}}</text>
+</view>

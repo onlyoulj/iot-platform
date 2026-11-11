@@ -146,22 +146,29 @@ c.loop_forever()
 {
   "type": "control",
   "timestamp": "2026-10-13T00:26:21.839Z",
-  "data": { "action": "reboot", "delay": 3 }
+  "data": { "cmd_id": "cmd-9-20261013002621-a1b2", "action": "reboot", "delay": 3 }
 }
 ```
 
-`data` 固定包含 `action`（动作名，如 `reboot` / `switch` / `set_config`），管理端填写的参数对象会原样展开到 `data` 同级字段（上例的 `delay`）。`action` 为保留字段，参数中同名键会被服务端忽略。
+`data` 固定包含：
 
-平台不再向下行报文写入 `cmd_id`。设备执行后向 `device/{id}/uplink` 回执：
+| 字段 | 说明 |
+| --- | --- |
+| `cmd_id` | 指令唯一 ID，格式 `cmd-{设备ID}-{yyyyMMddHHmmss}-{4位随机}`，预设模板与自定义动作均携带 |
+| `action` | 动作名（如 `reboot` / `switch` / `set_config`） |
+
+管理端填写的参数对象会原样展开到 `data` 同级字段（上例的 `delay`）。`cmd_id` / `action` 为保留字段，由服务端写入，参数中同名键会被忽略。
+
+设备执行后向 `device/{id}/uplink` 回执：
 
 ```json
 {
   "type": "control_ack",
-  "data": { "code": 0, "message": "ok", "result": {} }
+  "data": { "cmd_id": "cmd-9-20261013002621-a1b2", "code": 0, "message": "ok", "result": {} }
 }
 ```
 
-`code = 0`（或 `success: true` / `status: "success"`）表示成功。回执可不带 `cmd_id`，平台按 topic 中的设备标识匹配该设备最早一条未终态指令；仍兼容回传 `cmd_id` 的旧固件。
+`code = 0`（或 `success: true` / `status: "success"`）表示成功。**建议把下行 `data.cmd_id` 原样回传**，平台按 `cmd_id` 精确关联该条指令；回执不带 `cmd_id` 时，平台按 topic 中的设备标识匹配该设备最早一条未终态指令（兼容旧固件）。
 
 ### 4.3 平台主动推送的其他事件
 
@@ -169,7 +176,20 @@ c.loop_forever()
 | --- | --- |
 | `upgrade` | OTA 任务创建 / 重新推送 |
 | `control` | 管理端下发控制指令 |
+| `shadow_set` | 管理端设置设备影子期望值（物模型校验通过后下发） |
 | `test` | 管理端「测试消息」按钮 |
+
+`shadow_set` 报文结构（下行 `device/{id}/downlink`）：
+
+```json
+{
+  "type": "shadow_set",
+  "timestamp": "2026-10-15T10:00:00.000Z",
+  "data": { "desired": { "target_temp": 26 }, "version": 3 }
+}
+```
+
+设备应用 `desired` 后按 §5.4 回报 `shadow_report`（或执行完成回报 `shadow_ack` 清除期望值）。
 
 ---
 
@@ -266,6 +286,23 @@ curl -X POST "http://<平台地址>:3000/api/devices/9/info" \
 ```
 
 设备订阅接口的响应中会返回 `mqtt.info_topic`（即 `device/{id}/info`），供设备侧自取。
+
+### 5.4 设备影子回报（物模型）
+
+平台对 `device/{id}/uplink` 上的影子报文自动处理（属性经产品物模型校验后写入 `device_shadows.reported` 与属性历史）：
+
+```json
+// 上报实际值（合并写入 reported）
+{ "type": "shadow_report", "data": { "reported": { "target_temp": 24 }, "version": 3 } }
+
+// 确认已执行期望值（清除 desired 对应 key）
+{ "type": "shadow_ack", "data": { "applied": { "target_temp": 26 }, "version": 3 } }
+```
+
+- `shadow_report`：设备主动上报属性值，或收到 `shadow_set` 后回报实际执行值；数值属性写入 `device_prop_history`（60s 去重）供趋势查询。
+- `shadow_ack`：设备确认已应用某版本 `desired`，平台清除对应 key。
+- 也支持 HTTP 补录：`POST /api/devices/:id/shadow/reported`（管理端调试用，见 [API.md](./API.md) §2.2）。
+- 属性定义（`identifier` / 数据类型 / 约束）来自产品物模型 `/api/products/:id/properties`，未通过校验的字段被丢弃。
 
 ---
 

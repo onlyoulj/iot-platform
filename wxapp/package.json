@@ -1,0 +1,10 @@
+{
+  "name": "iot-platform-wxapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IoT 物联网平台微信小程序（原生 WXML/WXSS/JS）",
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "gen:icons": "node scripts/gen-icons.mjs"
+  }
+}

@@ -212,7 +212,7 @@
 { "action": "reboot", "params": { "delay": 3 } }
 ```
 
-`params` 缺省 `{}`，必须是 JSON 对象；服务端会把它展开到下行报文的 `data` 中，与 `action` 同级。实际下发的 MQTT 报文为 `{ "type":"control", "timestamp":"...", "data":{ "action":"reboot", "delay":3 } }`（不含 `cmd_id`，见 [MQTT.md](./MQTT.md) §4.2）。响应 `data`: `{ cmd_id, delivered, topics }`；`delivered=true` 表示已通过 MQTT 下行（或 REST API 降级）送达（送达失败时业务 code 为 `500`）。`device_control_logs` 记录每条指令，状态 `sent → delivered → success / failed / timeout`：设备回执 `control_ack` 后推进（回执可省略 `cmd_id`，按设备匹配最早未终态指令），60s 内未回执由扫描任务置 `timeout`。
+`params` 缺省 `{}`，必须是 JSON 对象；服务端会把它展开到下行报文的 `data` 中，与 `action` 同级。实际下发的 MQTT 报文为 `{ "type":"control", "timestamp":"...", "data":{ "cmd_id":"cmd-9-20261112011542-ad9q", "action":"reboot", "delay":3 } }`——所有动作（预设模板与自定义）均携带 `cmd_id`，格式 `cmd-{设备ID}-{yyyyMMddHHmmss}-{4位随机}`，`cmd_id` / `action` 为保留字段，参数同名键会被覆盖（见 [MQTT.md](./MQTT.md) §4.2）。响应 `data`: `{ cmd_id, delivered, topics }`；`delivered=true` 表示已通过 MQTT 下行（或 REST API 降级）送达（送达失败时业务 code 为 `500`）。`device_control_logs` 记录每条指令，状态 `sent → delivered → success / failed / timeout`：设备回执 `control_ack` 后推进（建议原样回传 `cmd_id` 精确关联；省略时按设备匹配最早未终态指令），60s 内未回执由扫描任务置 `timeout`。
 
 **GET `/:id/commands` → `data`**：`[{ cmd_id, action, params, status, result, operator, created_at, acked_at }]`（`limit` 默认 50，夹 1–200）。
 

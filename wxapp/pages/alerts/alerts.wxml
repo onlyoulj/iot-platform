@@ -1,0 +1,60 @@
+<view class="page alerts-page anim-page">
+  <view class="stats card anim-drop">
+    <view class="stat">
+      <text class="stat-num unhandled">{{statsUnhandled === null ? '-' : statsUnhandled}}</text>
+      <text class="stat-label">未处理</text>
+    </view>
+    <view class="stat">
+      <text class="stat-num critical">{{statsCritical === null ? '-' : statsCritical}}</text>
+      <text class="stat-label">严重</text>
+    </view>
+    <view class="stat">
+      <text class="stat-num handled">{{statsHandled === null ? '-' : statsHandled}}</text>
+      <text class="stat-label">已处理</text>
+    </view>
+    <view class="stat">
+      <text class="stat-num total">{{statsTotal === null ? '-' : statsTotal}}</text>
+      <text class="stat-label">累计</text>
+    </view>
+  </view>
+
+  <view class="status-tabs">
+    <text
+      class="status-tab {{status === item.value ? 'active' : ''}}"
+      wx:key="label"
+      data-value="{{item.value}}"
+      bindtap="switchStatus"
+    >{{item.label}}</text>
+  </view>
+
+  <empty-state wx:if="{{noPerm}}" text="当前账号没有告警查看权限" />
+
+  <block wx:else>
+    <view
+      class="card alert-card anim-rise"
+      wx:for="{{list}}"
+      wx:key="id"
+      style="animation-delay: {{item.animDelay}}ms"
+      hover-class="tap-hover"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="alert-top">
+        <text class="chip {{item.levelTone}}">{{item.levelText}}</text>
+        <text class="alert-time">{{item.time}}</text>
+        <text class="alert-status {{item.statusTone}}">{{item.statusText}}</text>
+      </view>
+      <text class="alert-content">{{item.content}}</text>
+      <view class="alert-foot">
+        <text class="alert-device">📱 {{item.device_name || '未知设备'}}</text>
+        <text wx:if="{{item.product_name}}" class="alert-product ellipsis">{{item.product_name}}</text>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{!list.length && loading}}" loading="{{true}}" />
+    <empty-state wx:elif="{{!list.length}}" text="暂无告警" />
+    <view wx:if="{{list.length}}" class="load-more">
+      <text>{{hasMore ? '上拉加载更多' : '没有更多了'}}</text>
+    </view>
+  </block>
+</view>

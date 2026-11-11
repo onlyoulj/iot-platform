@@ -32,5 +32,8 @@ server/db/*.db
 server/db/*.db-shm
 server/db/*.db-wal
 
-.zcode
-.workbuddy
+# 微信开发者工具本地私有配置
+wxapp/project.private.config.json
+
+.zcode/*
+.workbuddy/*

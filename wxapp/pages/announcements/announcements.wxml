@@ -1,0 +1,45 @@
+<view class="page ann-page anim-page">
+  <view class="ann-head card anim-drop">
+    <view class="ann-stat">
+      <text class="ann-num">{{total}}</text>
+      <text class="ann-label">公告总数</text>
+    </view>
+    <view class="ann-stat">
+      <text class="ann-num unread">{{unread}}</text>
+      <text class="ann-label">未读</text>
+    </view>
+    <button wx:if="{{unread > 0 && canView}}" class="btn btn-ghost btn-sm mark-all" bindtap="markAll">全部已读</button>
+  </view>
+
+  <empty-state wx:if="{{noPerm}}" text="当前账号没有公告查看权限" />
+
+  <block wx:else>
+    <view
+      class="card ann-card anim-rise"
+      wx:for="{{list}}"
+      wx:key="id"
+      style="animation-delay: {{item.animDelay}}ms"
+      hover-class="tap-hover"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="ann-top">
+        <text class="chip {{item.levelTone}}">{{item.levelText}}</text>
+        <text class="ann-time">{{item.time}}</text>
+        <text wx:if="{{item.unread}}" class="unread-dot" />
+      </view>
+      <text class="ann-title">{{item.title}}</text>
+      <text class="ann-content clamp-2">{{item.content}}</text>
+      <view class="ann-foot">
+        <text class="ann-publisher">{{item.publisher || '平台'}}</text>
+        <text class="ann-read {{item.unread ? 'warn' : ''}}">{{item.unread ? '未读' : '已读'}}</text>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{!list.length && loading}}" loading="{{true}}" />
+    <empty-state wx:elif="{{!list.length}}" text="暂无公告" />
+    <view wx:if="{{list.length}}" class="load-more">
+      <text>{{hasMore ? '上拉加载更多' : '没有更多了'}}</text>
+    </view>
+  </block>
+</view>

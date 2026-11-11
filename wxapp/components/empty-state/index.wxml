@@ -1,0 +1,4 @@
+<view class="empty-state">
+  <view wx:if="{{loading}}" class="spinner" />
+  <text class="empty-text">{{loading ? '加载中…' : text}}</text>
+</view>

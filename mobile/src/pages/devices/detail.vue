@@ -62,6 +62,11 @@
       <button class="btn-primary send" :disabled="sending || !currentAction" @click="sendCommand">
         {{ sending ? '下发中…' : '下发指令' }}
       </button>
+      <view class="last-cmd" v-if="lastCmdId">
+        <text class="lc-label">最近指令 ID</text>
+        <text class="lc-id">{{ lastCmdId }}</text>
+        <text class="lc-state" :class="lastDelivered ? 'ok' : 'bad'">{{ lastDelivered ? '已送达，等待设备回执' : '未送达' }}</text>
+      </view>
 
       <view class="history" v-if="commands.length">
         <text class="sec-title">指令历史（{{ commands.length }}）</text>
@@ -70,6 +75,7 @@
             <text class="h-cmd">{{ c.action }}</text>
             <text class="h-status" :class="c.status">{{ cmdStatusText(c.status) }}</text>
           </view>
+          <text class="h-cmdid" v-if="c.cmd_id">ID {{ c.cmd_id }}</text>
           <text class="h-params" v-if="c.params && c.params !== '{}'">{{ c.params }}</text>
           <view class="h-meta">
             <text class="h-time">{{ fmtTime(c.created_at) }}</text>
@@ -414,6 +420,8 @@ const customAction = ref('')
 const params = ref('')
 const sending = ref(false)
 const commands = ref([])
+const lastCmdId = ref('')
+const lastDelivered = ref(false)
 const currentAction = computed(() => (actionIndex.value >= 0 ? actionOptions[actionIndex.value] : null))
 
 function onPickAction(e) {
@@ -451,12 +459,14 @@ async function sendCommand() {
   }
   sending.value = true
   try {
-    await deviceApi.command(deviceId.value, {
+    const res = await deviceApi.command(deviceId.value, {
       action,
       // 兼容尚未升级的旧后端：旧版只读 command
       command: action,
       params: parsed,
     })
+    lastCmdId.value = res?.cmd_id || ''
+    lastDelivered.value = !!res?.delivered
     uni.showToast({ title: '指令已下发', icon: 'success' })
     setTimeout(loadCommands, 1200)
   } catch (e) {
@@ -802,6 +812,35 @@ onPullDownRefresh(async () => {
 .send {
   margin-top: 8rpx;
 }
+.last-cmd {
+  margin-top: 16rpx;
+  padding: 16rpx 20rpx;
+  background: #f5f6fa;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+.lc-label {
+  font-size: 22rpx;
+  color: #8a8f99;
+}
+.lc-id {
+  font-size: 22rpx;
+  color: #2b6de8;
+  word-break: break-all;
+}
+.lc-state {
+  font-size: 22rpx;
+  color: #8a8f99;
+}
+.lc-state.ok {
+  color: #22b07d;
+}
+.lc-state.bad {
+  color: #f0654f;
+}
 .history {
   margin-top: 36rpx;
 }
@@ -838,6 +877,13 @@ onPullDownRefresh(async () => {
   display: block;
   font-size: 22rpx;
   color: #8a8f99;
+  margin-top: 8rpx;
+  word-break: break-all;
+}
+.h-cmdid {
+  display: block;
+  font-size: 22rpx;
+  color: #2b6de8;
   margin-top: 8rpx;
   word-break: break-all;
 }

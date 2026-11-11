@@ -1,0 +1,78 @@
+<view class="page product-page anim-page">
+  <view class="search-bar">
+    <input
+      class="search"
+      value="{{keyword}}"
+      placeholder="搜索产品名称"
+      placeholder-class="ph"
+      bindinput="onSearchInput"
+    />
+  </view>
+
+  <empty-state wx:if="{{noPerm}}" text="当前账号没有产品查看权限" />
+
+  <block wx:else>
+    <view
+      class="card product-card anim-rise"
+      wx:for="{{visibleList}}"
+      wx:key="id"
+      style="animation-delay: {{item.animDelay}}ms"
+      hover-class="tap-hover"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="p-avatar" style="background: {{item.color || '#2b6de8'}}">{{item.initial}}</view>
+      <view class="p-main">
+        <view class="p-top">
+          <text class="p-name ellipsis">{{item.name}}</text>
+          <text wx:if="{{canManage}}" class="p-del" data-id="{{item.id}}" catchtap="handleDelete">删除</text>
+        </view>
+        <text class="p-meta">节点：{{item.node_type}} · {{item.net_type}}</text>
+        <text class="p-key mono">Key：{{item.key || '--'}}</text>
+        <view class="p-foot">
+          <text class="chip primary">{{item.device_count || 0}} 台设备</text>
+          <text wx:if="{{item.firmware_count}}" class="chip purple">{{item.firmware_count}} 个固件</text>
+        </view>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{!visibleList.length && loading}}" loading="{{true}}" />
+    <empty-state wx:elif="{{!visibleList.length}}" text="暂无产品" />
+  </block>
+
+  <view wx:if="{{canManage}}" class="fab anim-pop" hover-class="tap-sm-hover" bindtap="openCreate">+</view>
+
+  <bottom-sheet visible="{{formVisible}}" title="新增产品" bind:close="closeForm">
+    <view class="field">
+      <text class="label">产品名称 <text class="req">*</text></text>
+      <input class="input" value="{{form.name}}" data-field="name" bindinput="onInput" placeholder="如：智能网关 GW-S1" placeholder-class="ph" />
+    </view>
+    <view class="field">
+      <text class="label">节点类型</text>
+      <picker range="{{nodeTypes}}" bindchange="onPickNode">
+        <view class="picker">{{form.node_type}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">联网方式</text>
+      <picker range="{{netTypes}}" bindchange="onPickNet">
+        <view class="picker">{{form.net_type}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">数据格式</text>
+      <picker range="{{dataFormats}}" bindchange="onPickFormat">
+        <view class="picker">{{form.data_format}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">产品描述</text>
+      <textarea class="textarea" value="{{form.desc}}" data-field="desc" bindinput="onInput" placeholder="选填" placeholder-class="ph" maxlength="-1" />
+    </view>
+
+    <view slot="footer" class="sheet-buttons">
+      <button class="btn btn-ghost" bindtap="closeForm">取消</button>
+      <button class="btn btn-primary" loading="{{creating}}" disabled="{{creating}}" bindtap="handleCreate">{{creating ? '创建中…' : '创建'}}</button>
+    </view>
+  </bottom-sheet>
+</view>

@@ -1,0 +1,161 @@
+<view class="page ota-page anim-page">
+  <view class="filter-bar">
+    <input
+      class="search"
+      value="{{search}}"
+      placeholder="搜索任务名称"
+      placeholder-class="ph"
+      confirm-type="search"
+      bindinput="onSearchInput"
+      bindconfirm="reload"
+    />
+    <view class="status-tabs">
+      <text
+        class="status-tab {{status === item.value ? 'active' : ''}}"
+        wx:key="label"
+        data-value="{{item.value}}"
+        bindtap="switchStatus"
+      >{{item.label}}</text>
+    </view>
+  </view>
+
+  <empty-state wx:if="{{noPerm}}" text="当前账号没有 OTA 查看权限" />
+
+  <block wx:else>
+    <view
+      class="card ota-card anim-rise"
+      wx:for="{{list}}"
+      wx:key="id"
+      style="animation-delay: {{item.animDelay}}ms"
+      hover-class="tap-hover"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="ota-top">
+        <text class="ota-name ellipsis">{{item.name}}</text>
+        <status-pill text="{{item.statusText}}" tone="{{item.statusTone}}" />
+      </view>
+      <view class="ota-meta">
+        <text class="chip primary">v{{item.firmware_version}}</text>
+        <text wx:if="{{item.product_name}}" class="chip purple">{{item.product_name}}</text>
+        <text class="chip muted">{{item.strategyText}}</text>
+      </view>
+
+      <view class="progress-track">
+        <view class="progress-done {{item.status === 'running' ? 'stripes' : ''}}" style="width: {{item.donePct}}%" />
+        <view class="progress-failed" style="width: {{item.failedPct}}%" />
+      </view>
+      <view class="ota-progress">
+        <text class="ota-count">{{item.done}}/{{item.total}}</text>
+        <text class="ota-pct">{{item.progress}}%</text>
+      </view>
+
+      <view class="ota-foot">
+        <text class="ota-scope ellipsis">{{item.scope}}</text>
+        <text wx:if="{{item.failed}}" class="ota-failed">失败 {{item.failed}}</text>
+        <text class="ota-time">{{item.time}}</text>
+      </view>
+    </view>
+
+    <empty-state wx:if="{{!list.length && loading}}" loading="{{true}}" />
+    <empty-state wx:elif="{{!list.length}}" text="暂无 OTA 任务" />
+    <view wx:if="{{list.length}}" class="load-more">
+      <text>{{hasMore ? '上拉加载更多' : '没有更多了'}}</text>
+    </view>
+  </block>
+
+  <view wx:if="{{canManage}}" class="fab no-tab anim-pop" hover-class="tap-sm-hover" bindtap="openCreate">+</view>
+
+  <bottom-sheet visible="{{formVisible}}" title="创建 OTA 任务" max-height="62vh" bind:close="closeCreate">
+    <view class="field">
+      <text class="label">任务名称 <text class="req">*</text></text>
+      <input class="input" value="{{form.name}}" data-field="name" bindinput="onInput" placeholder="如：网关 v2.1.1 安全补丁" placeholder-class="ph" />
+    </view>
+
+    <view class="field">
+      <text class="label">所属产品 <text class="req">*</text></text>
+      <picker range="{{products}}" range-key="name" bindchange="onPickProduct">
+        <view class="picker">{{form.product_name || '选择产品'}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="label">目标固件 <text class="req">*</text></text>
+      <picker range="{{firmwares}}" range-key="label" bindchange="onPickFirmware" disabled="{{!firmwares.length}}">
+        <view class="picker">{{selectedFwLabel || (form.product_name ? '选择已发布固件' : '请先选择产品')}}</view>
+      </picker>
+      <text wx:if="{{form.product_name && !firmwares.length}}" class="hint">该产品暂无已发布固件</text>
+    </view>
+
+    <view class="field">
+      <text class="label">升级范围</text>
+      <view class="radio-row">
+        <text
+          class="radio-btn {{form.scope === item.value ? 'active' : ''}}"
+          wx:for="{{scopeOptions}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          bindtap="onPickScope"
+        >{{item.label}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{form.scope === '灰度组'}}" class="field">
+      <text class="label">目标分组 <text class="req">*</text></text>
+      <picker range="{{pickerGroups}}" range-key="label" bindchange="onPickGroup">
+        <view class="picker">{{selectedGroupName || '选择分组'}}</view>
+      </picker>
+      <text class="hint">仅升级该分组子树内、属于所选产品的设备。</text>
+    </view>
+
+    <view wx:if="{{form.scope === '指定设备'}}" class="field">
+      <text class="label">设备 SN <text class="req">*</text></text>
+      <textarea
+        class="textarea"
+        value="{{deviceNamesInput}}"
+        bindinput="onDeviceNamesInput"
+        placeholder="多个 SN 用逗号或换行分隔"
+        placeholder-class="ph"
+        maxlength="-1"
+      />
+    </view>
+
+    <view class="field">
+      <text class="label">执行策略</text>
+      <view class="radio-row">
+        <text
+          class="radio-btn {{form.strategy === item.value ? 'active' : ''}}"
+          wx:for="{{strategyOptions}}"
+          wx:key="value"
+          data-value="{{item.value}}"
+          bindtap="onPickStrategy"
+        >{{item.label}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{form.strategy === 'scheduled'}}" class="field">
+      <text class="label">计划时间 <text class="req">*</text></text>
+      <view class="datetime-row">
+        <picker mode="date" value="{{form.scheduled_date}}" start="{{today}}" bindchange="onDateChange">
+          <view class="picker">{{form.scheduled_date || '选择日期'}}</view>
+        </picker>
+        <picker mode="time" value="{{form.scheduled_time}}" bindchange="onTimeChange">
+          <view class="picker">{{form.scheduled_time || '选择时间'}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">失败重试次数 / 超时（秒）</text>
+      <view class="datetime-row">
+        <input class="input" type="number" value="{{form.retry}}" data-field="retry" bindinput="onInput" placeholder="3" placeholder-class="ph" />
+        <input class="input" type="number" value="{{form.timeout}}" data-field="timeout" bindinput="onInput" placeholder="300" placeholder-class="ph" />
+      </view>
+    </view>
+
+    <view slot="footer" class="sheet-buttons">
+      <button class="btn btn-ghost" bindtap="closeCreate">取消</button>
+      <button class="btn btn-primary" loading="{{saving}}" disabled="{{saving}}" bindtap="save">{{saving ? '创建中…' : '创建任务'}}</button>
+    </view>
+  </bottom-sheet>
+</view>
